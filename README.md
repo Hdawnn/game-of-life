@@ -12,7 +12,7 @@ The grid wraps around at its edges.
 
 ## Controls
 
-Click or drag to draw, then **Play** or **Step**. Start from a random grid or pick a classic pattern, and adjust the speed.
+Click or drag to draw, then **Play** or **Step**. Start from a random grid or pick a classic pattern, and adjust the speed. The game pauses on its own when nothing changes any more.
 
 Keyboard: Space plays or pauses, S steps, R randomizes, C clears.
 
