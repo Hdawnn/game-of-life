@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createGrid, index, population, stamp, step } from '../js/life.js';
+import { createGrid, index, population, sameCells, stamp, step } from '../js/life.js';
 import { PATTERNS } from '../js/patterns.js';
 
 const alive = (g) => [...g.cells.keys()].filter((i) => g.cells[i]);
@@ -22,4 +22,11 @@ test('a glider moves one cell diagonally every 4 generations, wrapping around', 
 
 test('a lonely cell dies', () => {
   assert.equal(population(step(stamp(createGrid(3, 3), ['O']))), 0);
+});
+
+test('a block is stable, a blinker is not', () => {
+  const block = stamp(createGrid(6, 6), ['OO', 'OO']);
+  assert.ok(sameCells(block, step(block)));
+  const blinker = stamp(createGrid(5, 5), PATTERNS.Blinker);
+  assert.ok(!sameCells(blinker, step(blinker)));
 });
