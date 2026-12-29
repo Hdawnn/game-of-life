@@ -82,3 +82,12 @@ $('pattern').addEventListener('change', (e) => {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 
 draw();
+
+// Keyboard shortcuts: Space plays or pauses, S steps, R randomizes, C clears.
+const SHORTCUTS = { ' ': 'play', s: 'step', r: 'random', c: 'clear' };
+document.addEventListener('keydown', (e) => {
+  const id = SHORTCUTS[e.key.toLowerCase()];
+  if (!id || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('button, select, input')) return;
+  e.preventDefault();
+  $(id).click();
+});
