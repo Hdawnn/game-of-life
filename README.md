@@ -14,6 +14,8 @@ The grid wraps around at its edges.
 
 Click or drag to draw, then **Play** or **Step**. Start from a random grid or pick a classic pattern, and adjust the speed.
 
+Keyboard: Space plays or pauses, S steps, R randomizes, C clears.
+
 ## Development
 
 ```bash
