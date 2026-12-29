@@ -19,6 +19,8 @@ export function step(grid) {
   return next;
 }
 
+export const sameCells = (a, b) => a.cells.every((c, i) => c === b.cells[i]);
+
 export const population = (grid) => grid.cells.reduce((sum, c) => sum + c, 0);
 
 export function randomize(grid, density = 0.25, random = Math.random) {
