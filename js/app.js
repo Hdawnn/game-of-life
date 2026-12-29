@@ -1,4 +1,4 @@
-import { createGrid, index, population, randomize, stamp, step } from './life.js';
+import { createGrid, index, population, randomize, sameCells, stamp, step } from './life.js';
 import { PATTERNS } from './patterns.js';
 
 const CELL = 12;
@@ -28,7 +28,9 @@ function draw() {
 }
 
 function advance() {
-  grid = step(grid);
+  const next = step(grid);
+  if (sameCells(grid, next)) return setRunning(false); // stable or empty: nothing left to show
+  grid = next;
   generation++;
   draw();
 }
