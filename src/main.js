@@ -100,7 +100,7 @@ const isMoveMode = () => board.classList.contains('moving');
 
 function setMoveMode(on) {
   board.classList.toggle('moving', on);
-  $('move').ariaPressed = on;
+  $('move').ariaLabel = on ? 'Draw mode' : 'Move mode';
 }
 
 function startPlacing({ name, cells }) {
