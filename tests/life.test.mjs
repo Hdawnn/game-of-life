@@ -1,32 +1,41 @@
-import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createGrid, index, population, sameCells, stamp, step } from '../js/life.js';
+import assert from 'node:assert/strict';
+import { coords, fromPattern, key, randomWorld, sameCells, step } from '../js/life.js';
 import { PATTERNS } from '../js/patterns.js';
 
-const alive = (g) => [...g.cells.keys()].filter((i) => g.cells[i]);
+const world = (...cells) => new Set(cells.map(([x, y]) => key(x, y)));
+const run = (w, n) => { for (let i = 0; i < n; i++) w = step(w); return w; };
+
+test('coordinates round-trip, negatives included', () => {
+  for (const cell of [[0, 0], [-5, 7], [1234, -4321]]) assert.deepEqual(coords(key(...cell)), cell);
+});
 
 test('a blinker oscillates with period 2', () => {
-  const start = stamp(createGrid(5, 5), PATTERNS.Blinker);
-  assert.notDeepEqual(alive(step(start)), alive(start));
-  assert.deepEqual(alive(step(step(start))), alive(start));
+  const start = world([-1, 0], [0, 0], [1, 0]);
+  assert.ok(sameCells(run(start, 1), world([0, -1], [0, 0], [0, 1])));
+  assert.ok(sameCells(run(start, 2), start));
 });
 
-test('a glider moves one cell diagonally every 4 generations, wrapping around', () => {
-  let g = stamp(createGrid(8, 8), PATTERNS.Glider);
-  const expected = alive(g).map((i) => index(g, (i % 8) + 1, Math.floor(i / 8) + 1)).sort((a, b) => a - b);
-  for (let i = 0; i < 4; i++) g = step(g);
-  assert.deepEqual(alive(g), expected);
-  for (let i = 0; i < 28; i++) g = step(g);
-  assert.deepEqual(alive(g), alive(stamp(createGrid(8, 8), PATTERNS.Glider)));
+test('a block is stable and a lone cell dies', () => {
+  const block = world([0, 0], [1, 0], [0, 1], [1, 1]);
+  assert.ok(sameCells(step(block), block));
+  assert.equal(step(world([3, 3])).size, 0);
 });
 
-test('a lonely cell dies', () => {
-  assert.equal(population(step(stamp(createGrid(3, 3), ['O']))), 0);
+test('a glider moves one cell diagonally every 4 generations', () => {
+  const start = fromPattern(PATTERNS.Glider);
+  const moved = new Set([...start].map((k) => key(...coords(k).map((v) => v + 100))));
+  assert.ok(sameCells(run(start, 400), moved));
 });
 
-test('a block is stable, a blinker is not', () => {
-  const block = stamp(createGrid(6, 6), ['OO', 'OO']);
-  assert.ok(sameCells(block, step(block)));
-  const blinker = stamp(createGrid(5, 5), PATTERNS.Blinker);
-  assert.ok(!sameCells(blinker, step(blinker)));
+test('the Gosper gun keeps firing for 1200 generations', () => {
+  const gun = fromPattern(PATTERNS['Gosper glider gun']);
+  // One glider (5 cells) every 30 generations: 40 more gliders after 1200.
+  assert.equal(run(gun, 1200).size, gun.size + 200);
+});
+
+test('a random world stays inside its rectangle', () => {
+  const soup = randomWorld(-4, -2, 8, 4, 1);
+  assert.equal(soup.size, 32);
+  for (const [x, y] of [...soup].map(coords)) assert.ok(x >= -4 && x < 4 && y >= -2 && y < 2);
 });
