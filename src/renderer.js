@@ -112,14 +112,14 @@ export class Renderer {
     const size = LABEL_SIZE * scale;
     const margin = LABEL_MARGIN * scale;
     context.font = `${size}px ${font}`;
-    context.fillStyle = color('muted');
-    // The outline keeps labels readable over live cells.
-    context.strokeStyle = color('background');
-    context.lineWidth = margin;
-    context.lineJoin = 'round';
+    // The background keeps labels readable over live cells.
     const draw = (n, x, y) => {
-      context.strokeText(formatCoordinate(n), x, y);
-      context.fillText(formatCoordinate(n), x, y);
+      const text = formatCoordinate(n);
+      const width = context.measureText(text).width + margin;
+      context.fillStyle = color('background');
+      context.fillRect(x - margin / 2, y - size, width, size + margin / 2);
+      context.fillStyle = color('muted');
+      context.fillText(text, x, y);
     };
 
     for (const x of numbered.columns) {

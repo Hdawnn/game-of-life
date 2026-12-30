@@ -2,6 +2,9 @@ const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 48;
 const DEFAULT_ZOOM = 14;
 
+/** From this zoom on, single cells are easy to tell apart. */
+const CLOSE_ZOOM = 8;
+
 /** How far from the origin the view can go, so that everything on screen can be a cell. */
 const MAX_DISTANCE = 33_000_000;
 
@@ -61,10 +64,16 @@ export class Viewport {
     this.zoom = clamp(this.zoom, MIN_ZOOM, Math.max(MIN_ZOOM, largest));
   }
 
-  /** The visible cells, limited to `maxSize` cells a side around the centre. */
-  visibleArea(maxSize = Infinity) {
-    const width = Math.min(maxSize, Math.ceil(this.width / this.zoom));
-    const height = Math.min(maxSize, Math.ceil(this.height / this.zoom));
-    return { left: Math.floor(this.x - width / 2), top: Math.floor(this.y - height / 2), width, height };
+  /** Zooms in, only if needed, until cells are easy to see and at most `maxCells` fit on each side. */
+  moveCloser(maxCells) {
+    const farthest = Math.max(CLOSE_ZOOM, this.width / maxCells, this.height / maxCells);
+    this.zoom = clamp(farthest, this.zoom, MAX_ZOOM);
+  }
+
+  /** The cells on screen, those cut by its edges included. */
+  visibleArea() {
+    const [left, top] = this.cellAt(0, 0);
+    const [right, bottom] = this.toWorld(this.width, this.height).map(Math.ceil);
+    return { left, top, width: right - left, height: bottom - top };
   }
 }
