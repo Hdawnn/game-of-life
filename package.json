@@ -1,7 +1,7 @@
 {
   "name": "game-of-life",
   "version": "2.0.0",
-  "description": "Conway's Game of Life on an endless board, with a radar that locates everything that lives on it.",
+  "description": "Conway's Game of Life: three rules, an endless board, and a radar that spots everything that emerges.",
   "homepage": "https://hdawnn.github.io/game-of-life/",
   "license": "MIT",
   "private": true,
