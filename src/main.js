@@ -162,8 +162,24 @@ renderGallery($('gallery-list'), (pattern) => {
   if (withKeyboard) $('place').focus();
 });
 
-$('census').addEventListener('toggle', (event) => {
-  if (event.target.open) showCensus();
+// The mouse opens the census by passing over it. A click, a tap or a key keeps it open.
+let censusIsPinned = false;
+
+function openCensus(open) {
+  if (open) showCensus();
+  $('census').open = open;
+}
+
+$('census').addEventListener('pointerenter', (event) => {
+  if (event.pointerType === 'mouse') openCensus(true);
+});
+$('census').addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse') openCensus(censusIsPinned);
+});
+$('census-summary').addEventListener('click', (event) => {
+  event.preventDefault();
+  censusIsPinned = !censusIsPinned;
+  openCensus(censusIsPinned);
 });
 
 // Board
