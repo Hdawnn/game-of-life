@@ -57,10 +57,30 @@ test('making room only ever zooms out, and stays in place', () => {
   assert.equal(view.x, x);
 });
 
-test('the visible area can be capped', () => {
+test('moving closer only ever zooms in, and stays in place', () => {
   const view = viewport();
-  view.zoomAt(400, 300, 0.01);
-  assert.deepEqual(view.visibleArea(200), { left: -100, top: -100, width: 200, height: 200 });
+  view.pan(700, -300);
+  const { x, y, zoom } = view;
+  view.moveCloser(200);
+  assert.equal(view.zoom, zoom);
+
+  for (const factor of [0.3, 0.01, 1e-6]) {
+    view.zoomAt(400, 300, factor);
+    view.moveCloser(200);
+    assert.equal(view.zoom, 8);
+    assertClose([view.x, view.y], [x, y]);
+  }
+  view.moveCloser(50);
+  assert.equal(view.width / view.zoom, 50);
+});
+
+test('the visible area covers the screen', () => {
+  const view = viewport();
+  view.fit(null);
+  view.zoomAt(400, 300, 10 / view.zoom);
+  assert.deepEqual(view.visibleArea(), { left: -40, top: -30, width: 80, height: 60 });
+  view.pan(-5, 5);
+  assert.deepEqual(view.visibleArea(), { left: -40, top: -31, width: 81, height: 61 });
 });
 
 test('a line has no holes and includes both ends', () => {
