@@ -1,4 +1,4 @@
-import { coords, key, offsets, rotate, sameCells, step } from './life.js';
+import { coords, key, rotate, SPAN, sameCells, sortCells, step } from './life.js';
 import { PATTERNS } from './patterns.js';
 
 /**
@@ -11,28 +11,48 @@ import { PATTERNS } from './patterns.js';
  * Conversely, known patterns that sit side by side without any effect on each other are separated.
  */
 
-const TOUCHING = offsets(1);
-const REACH = offsets(2);
+/** How far apart cells can be, in rows and columns, to touch each other or to be in the same object. */
+const TOUCHING = 1;
+const REACH = 2;
 
-/** Splits a world into groups of cells that do not touch each other's neighbourhood. */
+/** Splits a world into groups of cells that are within reach of each other, one by one. */
 export function findObjects(world, reach = REACH) {
-  const objects = [];
-  const pending = new Set(world);
-  for (const first of pending) {
-    pending.delete(first);
-    const cells = [first];
-    // `cells` grows while it is being walked, until the whole object has been visited.
-    for (const cell of cells) {
-      for (const offset of reach) if (pending.delete(cell + offset)) cells.push(cell + offset);
+  const cells = sortCells(world);
+  // Each cell leads to an earlier one of its group, and the first of the group to itself.
+  const leads = Int32Array.from({ length: world.size }, (_, i) => i);
+  const firstOf = (i) => {
+    let first = i;
+    while (leads[first] !== first) {
+      leads[first] = leads[leads[first]]; // a shortcut for the next time
+      first = leads[first];
     }
-    objects.push(cells);
+    return first;
+  };
+
+  for (let columns = 0; columns <= reach; columns++) {
+    let nearest = 0;
+    for (let i = 0; i < world.size; i++) {
+      const beside = cells[i] + columns * SPAN;
+      while (cells[nearest] < beside - reach) nearest++;
+      for (let j = nearest; cells[j] <= beside + reach; j++) {
+        const [a, b] = [firstOf(i), firstOf(j)];
+        leads[Math.max(a, b)] = Math.min(a, b);
+      }
+    }
   }
-  return objects;
+
+  const objects = new Map();
+  for (let i = 0; i < world.size; i++) {
+    const first = firstOf(i);
+    if (first === i) objects.set(first, []);
+    objects.get(first).push(cells[i]);
+  }
+  return [...objects.values()];
 }
 
 /** Separates where an object is from its shape: moving it adds the same number to all its cells. */
 export function describe(cells) {
-  const sorted = [...cells].sort((a, b) => a - b);
+  const sorted = Float64Array.from(cells).sort();
   const [origin] = sorted;
   return { origin, size: sorted.length, shape: sorted.map((cell) => cell - origin).join() };
 }
@@ -66,7 +86,7 @@ for (const pattern of PATTERNS) {
 /** Splits a group into the known patterns it is made of, if they leave each other alone. */
 function separate(cells) {
   const pieces = [];
-  for (const piece of findObjects(cells, TOUCHING)) {
+  for (const piece of findObjects(new Set(cells), TOUCHING)) {
     const known =
       piece.length <= largest && KNOWN.get(describe(piece).shape)?.find(({ rest }) => !rest.length);
     if (!known) return null;

@@ -83,6 +83,14 @@ test('the visible area covers the screen', () => {
   assert.deepEqual(view.visibleArea(), { left: -40, top: -31, width: 81, height: 61 });
 });
 
+test('the surroundings extend the screen evenly, and never cut it', () => {
+  const view = viewport();
+  view.fit(null);
+  view.zoomAt(400, 300, 10 / view.zoom);
+  assert.deepEqual(view.surroundings(400), { left: -200, top: -150, width: 400, height: 300 });
+  assert.deepEqual(view.surroundings(20), view.visibleArea());
+});
+
 test('a line has no holes and includes both ends', () => {
   assert.deepEqual(line([2, 2], [2, 2]), [[2, 2]]);
   const cells = line([0, 0], [-7, 3]);
