@@ -201,8 +201,7 @@ summary b {
   color: var(--muted);
 }
 
-.dock button:hover,
-.dock button[aria-pressed="true"] {
+.dock button:hover {
   background: var(--hover);
   color: var(--text);
 }
@@ -239,8 +238,12 @@ summary b {
   outline-offset: -5px;
 }
 
+/* These two buttons show what they switch to. */
+
 #play[aria-label="Pause"] .play-icon,
-#play[aria-label="Play"] .pause-icon {
+#play[aria-label="Play"] .pause-icon,
+#move[aria-label="Draw mode"] .move-icon,
+#move[aria-label="Move mode"] .draw-icon {
   display: none;
 }
 
