@@ -82,4 +82,8 @@ The logic is kept apart from the browser, which makes it easy to test:
 
 To add a pattern, add a line to the library in `patterns.js`. Give it a `period` if it repeats: the tests then verify it, and the census recognises it.
 
+## License
+
+[MIT](LICENSE)
+
 [RLE]: https://conwaylife.com/wiki/Run_Length_Encoded
