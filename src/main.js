@@ -4,14 +4,17 @@ import { listenToGestures } from './gestures.js';
 import { boundsOf, randomWorld } from './life.js';
 import { PATTERNS } from './patterns.js';
 import { Player } from './player.js';
+import { follow, survey } from './radar.js';
 import { Renderer } from './renderer.js';
 import { Simulation } from './simulation.js';
 import { Pencil, Stamp } from './tools.js';
 import { Viewport } from './viewport.js';
-import { renderCensus, renderGallery } from './views.js';
+import { renderCensus, renderGallery, renderRadar } from './views.js';
 
 /** Largest side of a random world, in cells, so that it still runs at full speed. */
 const MAX_RANDOM_SIZE = 200;
+
+/** Time between two updates of the census or of the radar, in milliseconds. */
 const CENSUS_INTERVAL = 250;
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +26,7 @@ const renderer = new Renderer(board);
 const player = new Player(tick, $('speed').valueAsNumber);
 const pencil = new Pencil(simulation, viewport);
 let stamp = null; // the pattern being placed, if any
+let found = null; // the object the radar led to, framed until something else happens
 let pointer = null; // where the mouse or finger is on the board, if it is there
 
 // Display
@@ -49,7 +53,7 @@ function showPosition() {
 }
 
 const requestRender = coalesce(() => {
-  renderer.render(simulation, viewport, stamp?.preview);
+  if (!radarIsOpen()) renderer.render(simulation, viewport, { preview: stamp?.preview, mark: found?.bounds });
   $('generation').textContent = simulation.generation.toLocaleString('en');
   $('population').textContent = simulation.world.size.toLocaleString('en');
   $('undo').disabled = !simulation.canUndo;
@@ -57,11 +61,23 @@ const requestRender = coalesce(() => {
 }, requestAnimationFrame);
 
 const showCensus = () => renderCensus($('census-list'), takeCensus(simulation.world));
-const requestCensus = coalesce(showCensus, (run) => setTimeout(run, CENSUS_INTERVAL));
+
+function showRadar() {
+  const containers = { records: $('records'), kinds: $('kinds') };
+  renderRadar(containers, survey(simulation.world), openKind, { onOpen: openKindOnRadar, onGoTo: goTo });
+}
+
+const requestLists = coalesce(
+  () => {
+    if ($('census').open) showCensus();
+    if (radarIsOpen()) showRadar();
+  },
+  (run) => setTimeout(run, CENSUS_INTERVAL),
+);
 
 function refresh() {
   requestRender();
-  if ($('census').open) requestCensus();
+  if ($('census').open || radarIsOpen()) requestLists();
 }
 
 function resize() {
@@ -73,10 +89,16 @@ function resize() {
 
 let runIsUndoable = false; // undo rewinds a whole run, so only its first generation is recorded
 
-function tick() {
-  if (!simulation.advance({ undoable: runIsUndoable })) pause();
-  runIsUndoable = false;
+function advance(options) {
+  const hasChanged = simulation.advance(options);
+  if (hasChanged && found) found = follow(simulation.world, found);
   refresh();
+  return hasChanged;
+}
+
+function tick() {
+  if (!advance({ undoable: runIsUndoable })) pause();
+  runIsUndoable = false;
 }
 
 function play() {
@@ -96,6 +118,7 @@ function updatePlayButton() {
 
 function load(world) {
   pause();
+  found = null;
   simulation.load(world);
   refresh();
 }
@@ -140,11 +163,11 @@ const actions = {
   play: () => (player.running ? pause() : play()),
   step() {
     pause();
-    simulation.advance({ undoable: true });
-    refresh();
+    advance({ undoable: true });
   },
   undo() {
     pause();
+    found = null;
     simulation.undo();
     refresh();
   },
@@ -161,6 +184,7 @@ const actions = {
   },
   place,
   cancel: stopPlacing,
+  radar: () => openRadar(!radarIsOpen()),
 };
 
 for (const [id, action] of Object.entries(actions)) $(id).addEventListener('click', action);
@@ -181,7 +205,7 @@ let censusIsPinned = false;
 
 function openCensus(open) {
   if (open) showCensus();
-  $('census').open = open;
+  $('census').open = open && !radarIsOpen();
 }
 
 $('census').addEventListener('pointerenter', (event) => {
@@ -196,6 +220,38 @@ $('census-summary').addEventListener('click', (event) => {
   openCensus(censusIsPinned);
 });
 
+// Radar
+
+let openKind = null; // the name of the kind whose objects are listed, if any
+
+function radarIsOpen() {
+  return !$('radar-page').hidden;
+}
+
+/** Switches between the radar and the board. The game goes on behind the radar. */
+function openRadar(open) {
+  censusIsPinned = false;
+  openCensus(false);
+  if (stamp) stopPlacing();
+  $('radar-page').hidden = !open;
+  $('radar').ariaLabel = open ? 'Board' : 'Radar';
+  document.body.classList.toggle('on-radar', open);
+  if (open) showRadar();
+  refresh();
+}
+
+function openKindOnRadar(name) {
+  openKind = name;
+  showRadar();
+}
+
+function goTo(object) {
+  openRadar(false);
+  found = object;
+  viewport.fit(object.bounds);
+  refresh();
+}
+
 // Board
 
 listenToGestures(board, {
@@ -206,6 +262,7 @@ listenToGestures(board, {
     refresh();
   },
   press(x, y) {
+    found = null;
     (stamp ?? pencil).press(x, y);
     refresh();
   },
@@ -250,8 +307,10 @@ const SHORTCUTS = {
   p: 'patterns',
   m: 'move',
   f: 'fit',
+  l: 'radar',
 };
 const PLACING_SHORTCUTS = { r: 'rotate', escape: 'cancel' };
+const RADAR_SHORTCUTS = { escape: 'radar' };
 const REPEATABLE = new Set(['step', 'undo']);
 
 document.addEventListener('keydown', (event) => {
@@ -263,10 +322,11 @@ document.addEventListener('keydown', (event) => {
   // Space must keep activating the focused button.
   if (pressed === ' ' && event.target.closest('button, summary')) return;
 
-  const id = (stamp && PLACING_SHORTCUTS[pressed]) ?? SHORTCUTS[pressed];
+  const special = (stamp && PLACING_SHORTCUTS) || (radarIsOpen() && RADAR_SHORTCUTS) || {};
+  const id = special[pressed] ?? SHORTCUTS[pressed];
   const withModifier = event.ctrlKey || event.metaKey || event.altKey;
   const isUndo = pressed === 'z' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
-  if (!id || (withModifier && !isUndo)) return;
+  if (!id || (withModifier && !isUndo) || !$(id).checkVisibility()) return;
   event.preventDefault();
   if (!event.repeat || REPEATABLE.has(id)) $(id).click();
 });
