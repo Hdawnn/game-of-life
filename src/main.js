@@ -24,7 +24,7 @@ const board = $('board');
 
 const simulation = new Simulation();
 const viewport = new Viewport();
-const renderer = new Renderer(board);
+const renderer = new Renderer({ cells: $('cells'), board, mark: $('mark') });
 const player = new Player(tick, $('speed').valueAsNumber);
 const pencil = new Pencil(simulation, viewport);
 let stamp = null; // the pattern being placed, if any
