@@ -1,6 +1,9 @@
-const MIN_ZOOM = 2;
+const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 48;
 const DEFAULT_ZOOM = 14;
+
+/** How far from the origin the view can go, so that everything on screen can be a cell. */
+const MAX_DISTANCE = 33_000_000;
 
 /** Share of the screen that `fit` fills, leaving room for the controls and for growth. */
 const FIT_RATIO = 0.75;
@@ -24,28 +27,30 @@ export class Viewport {
     return [this.x + (px - this.width / 2) / this.zoom, this.y + (py - this.height / 2) / this.zoom];
   }
 
+  #centreOn(x, y) {
+    this.x = clamp(x, -MAX_DISTANCE, MAX_DISTANCE);
+    this.y = clamp(y, -MAX_DISTANCE, MAX_DISTANCE);
+  }
+
   cellAt(px, py) {
     return this.toWorld(px, py).map(Math.floor);
   }
 
   pan(dx, dy) {
-    this.x -= dx / this.zoom;
-    this.y -= dy / this.zoom;
+    this.#centreOn(this.x - dx / this.zoom, this.y - dy / this.zoom);
   }
 
   /** Zooms while keeping the world point under (px, py) in place. */
   zoomAt(px, py, factor) {
     const [x, y] = this.toWorld(px, py);
     this.zoom = clamp(this.zoom * factor, MIN_ZOOM, MAX_ZOOM);
-    this.x = x - (px - this.width / 2) / this.zoom;
-    this.y = y - (py - this.height / 2) / this.zoom;
+    this.#centreOn(x - (px - this.width / 2) / this.zoom, y - (py - this.height / 2) / this.zoom);
   }
 
   /** Centres a rectangle, zooming out if needed; without one, returns to the origin. */
   fit(bounds) {
     const { left, top, width, height } = bounds ?? { left: 0, top: 0, width: 0, height: 0 };
-    this.x = left + width / 2;
-    this.y = top + height / 2;
+    this.#centreOn(left + width / 2, top + height / 2);
     this.zoom = DEFAULT_ZOOM;
     this.makeRoomFor({ width, height });
   }

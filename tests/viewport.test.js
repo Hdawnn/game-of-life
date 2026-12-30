@@ -32,7 +32,7 @@ test('zooming keeps the point under the cursor in place, within limits', () => {
     view.zoomAt(120, 450, factor);
     assertClose(view.toWorld(120, 450), before);
   }
-  assert.ok(view.zoom >= 1);
+  assert.ok(view.width / view.zoom >= 5000);
 });
 
 test('fitting centres a rectangle and makes all of it visible', () => {
