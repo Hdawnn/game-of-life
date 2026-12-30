@@ -1,13 +1,12 @@
 :root {
   color-scheme: dark;
   --background: #000;
-  --panel: rgb(20 20 20 / 0.85);
   --text: #fff;
   --muted: #a3a3a3;
-  --line: rgb(255 255 255 / 0.14);
+  --line: rgb(255 255 255 / 0.24);
+  --hover: rgb(255 255 255 / 0.12);
   --grid: rgb(255 255 255 / 0.07);
   --cell: #fff;
-  --on-cell: #000;
 }
 
 /* Base */
@@ -43,7 +42,6 @@ h3 {
 button {
   padding: 0;
   border: 0;
-  border-radius: 11px;
   background: none;
   color: inherit;
   font: inherit;
@@ -52,7 +50,7 @@ button {
 }
 
 button:hover {
-  background: var(--line);
+  background: var(--hover);
 }
 
 button:disabled {
@@ -63,15 +61,13 @@ button:disabled {
 
 :focus-visible {
   outline: 2px solid var(--cell);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 1.5;
 }
 
 .solid {
@@ -81,10 +77,8 @@ svg {
 
 .panel {
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--background);
   color: var(--text);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 
 .scroll {
@@ -122,7 +116,6 @@ svg {
   top: max(14px, env(safe-area-inset-top));
   left: 50%;
   translate: -50%;
-  border-radius: 18px;
 }
 
 summary {
@@ -130,7 +123,6 @@ summary {
   gap: 14px;
   align-items: center;
   padding: 7px 14px 7px 18px;
-  border-radius: inherit;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -204,28 +196,30 @@ summary b {
 .dock button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+}
+
+.dock button:hover,
+.dock button[aria-pressed="true"] {
+  background: var(--hover);
+  color: var(--text);
 }
 
 .dock svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 #placement:not([hidden]) {
   display: flex;
-  gap: 4px;
-  align-items: center;
-  padding: 4px;
-  border-radius: 18px;
 }
 
 .dock #place {
   display: block;
   width: auto;
-  padding: 0 14px;
-  color: var(--muted);
+  padding: 0 16px;
 }
 
 #place b {
@@ -235,25 +229,14 @@ summary b {
 
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 0;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border-radius: 18px;
+  border-color: var(--text);
 }
 
-.group {
-  display: flex;
-}
-
-.toolbar .primary {
-  background: var(--cell);
-  color: var(--on-cell);
-}
-
-.toolbar [aria-pressed="true"] {
-  background: rgb(255 255 255 / 0.28);
+.toolbar #play {
+  background: var(--text);
+  color: var(--background);
+  outline-color: var(--background);
+  outline-offset: -5px;
 }
 
 #play[aria-label="Pause"] .play-icon,
@@ -261,19 +244,52 @@ summary b {
   display: none;
 }
 
+/* The speed slider: a cell on a line. */
+
 #speed {
-  flex: 1 0 110px;
-  margin: 0 8px;
-  border-radius: 4px;
-  accent-color: var(--cell);
+  width: 120px;
+  height: 44px;
+  margin: 0 18px;
+  background: linear-gradient(var(--muted), var(--muted)) center / 100% 1px no-repeat;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-@media (min-width: 540px) {
-  .group {
-    gap: 4px;
-    padding-right: 8px;
-    border-right: 1px solid var(--line);
-    margin-right: 8px;
+#speed::-moz-range-track {
+  background: none;
+}
+
+#speed::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--cell);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#speed::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--cell);
+}
+
+@media (max-width: 539px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: 100%;
+  }
+
+  .toolbar button {
+    width: auto;
+  }
+
+  #speed {
+    grid-column: 1 / -1;
+    width: auto;
   }
 }
 
@@ -283,7 +299,6 @@ summary b {
   width: min(560px, 100% - 24px);
   max-height: min(640px, 100% - 48px);
   padding: 20px;
-  border-radius: 18px;
   margin: auto;
 }
 
