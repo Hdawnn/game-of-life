@@ -1,10 +1,18 @@
+import { formatCoordinate, lineCoordinates, multiples, roundStep } from './coordinates.js';
 import { coords } from './life.js';
 import { TRAIL_LENGTH } from './simulation.js';
 
 const TRAIL_OPACITY = 0.22;
 const PREVIEW_OPACITY = 0.55;
-const MIN_ZOOM_FOR_GRID = 8;
+const MIN_ZOOM_FOR_TRAIL = 1;
 const MIN_ZOOM_FOR_GAPS = 5;
+const MIN_ZOOM_FOR_GRID = 8;
+
+/** Numbered lines and their labels, in CSS pixels. */
+const MIN_LINE_SPACING = 80;
+const LABEL_SIZE = 10;
+const LABEL_MARGIN = 4;
+const LABEL_INDENT = 10; // on phones, the toolbar then covers labels entirely or not at all
 
 /** Draws the world on a canvas, at the full resolution of the screen. */
 export class Renderer {
@@ -18,46 +26,111 @@ export class Renderer {
 
   /** `preview` holds cells that are not in the world yet, drawn as translucent. */
   render({ world, trail }, viewport, preview = []) {
-    const canvas = this.#canvas;
-    const context = this.#context;
-    const scale = window.devicePixelRatio || 1;
-    const colors = getComputedStyle(canvas);
+    const frame = this.#startFrame(viewport);
+    this.#drawLines(frame);
+    this.#drawCells(frame, { world, trail, preview });
+    this.#drawLabels(frame);
+  }
 
+  /** Clears the canvas and works out what the other steps share. */
+  #startFrame(viewport) {
+    const canvas = this.#canvas;
+    const scale = window.devicePixelRatio || 1;
     const width = Math.round(viewport.width * scale);
     const height = Math.round(viewport.height * scale);
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-    context.clearRect(0, 0, width, height);
+    this.#context.clearRect(0, 0, width, height);
 
-    // Edges are rounded to device pixels, which keeps cells sharp at any zoom.
-    const size = viewport.zoom * scale;
-    const screenX = (x) => Math.round(width / 2 + (x - viewport.x) * size);
-    const screenY = (y) => Math.round(height / 2 + (y - viewport.y) * size);
+    const { zoom } = viewport;
+    const styles = getComputedStyle(canvas);
+    const [left, top] = viewport.toWorld(0, 0);
+    const [right, bottom] = viewport.toWorld(viewport.width, viewport.height);
+    const linesEvery = (step) => ({
+      columns: multiples(step, left, right),
+      rows: multiples(step, top, bottom),
+    });
+    return {
+      width,
+      height,
+      scale,
+      zoom,
+      font: styles.fontFamily,
+      color: (name) => styles.getPropertyValue(`--${name}`),
+      // Edges are rounded to device pixels, which keeps cells sharp at any zoom.
+      screenX: (x) => Math.round(width / 2 + (x - viewport.x) * zoom * scale),
+      screenY: (y) => Math.round(height / 2 + (y - viewport.y) * zoom * scale),
+      grid: zoom >= MIN_ZOOM_FOR_GRID ? linesEvery(1) : { columns: [], rows: [] },
+      numbered: linesEvery(roundStep(MIN_LINE_SPACING / zoom)),
+    };
+  }
 
-    if (viewport.zoom >= MIN_ZOOM_FOR_GRID) {
-      const area = viewport.visibleArea();
-      context.fillStyle = colors.getPropertyValue('--grid');
-      for (let i = 0; i <= area.width + 1; i++) context.fillRect(screenX(area.left + i), 0, 1, height);
-      for (let i = 0; i <= area.height + 1; i++) context.fillRect(0, screenY(area.top + i), width, 1);
-    }
+  #drawLines({ width, height, color, screenX, screenY, grid, numbered }) {
+    const context = this.#context;
+    const draw = ({ columns, rows }) => {
+      for (const x of columns) context.fillRect(screenX(x), 0, 1, height);
+      for (const y of rows) context.fillRect(0, screenY(y), width, 1);
+    };
+    // Numbered lines are painted over the grid, which makes them brighter.
+    context.fillStyle = color('grid');
+    draw(grid);
+    draw(numbered);
+    context.fillStyle = color('axis');
+    draw({ columns: [0], rows: [0] });
+  }
 
-    const gap = viewport.zoom >= MIN_ZOOM_FOR_GAPS ? Math.max(1, Math.round(scale)) : 0;
-    const drawCell = (cell) => {
+  #drawCells({ width, height, scale, zoom, color, screenX, screenY }, { world, trail, preview }) {
+    const context = this.#context;
+    const pixel = Math.max(1, Math.round(scale)); // the least a cell takes, to be visible from afar
+    const gap = zoom >= MIN_ZOOM_FOR_GAPS ? pixel : 0;
+    const draw = (cell) => {
       const [x, y] = coords(cell);
       const [left, right] = [screenX(x), screenX(x + 1)];
       const [top, bottom] = [screenY(y), screenY(y + 1)];
       if (right < 0 || bottom < 0 || left > width || top > height) return;
-      context.fillRect(left + gap, top + gap, right - left - gap, bottom - top - gap);
+      const cellWidth = Math.max(pixel, right - left - gap);
+      const cellHeight = Math.max(pixel, bottom - top - gap);
+      context.fillRect(left + gap, top + gap, cellWidth, cellHeight);
     };
 
-    context.fillStyle = colors.getPropertyValue('--cell');
-    for (const [cell, age] of trail) {
-      context.globalAlpha = TRAIL_OPACITY * (1 - age / TRAIL_LENGTH);
-      drawCell(cell);
+    context.fillStyle = color('cell');
+    if (zoom >= MIN_ZOOM_FOR_TRAIL) {
+      for (const [cell, age] of trail) {
+        context.globalAlpha = TRAIL_OPACITY * (1 - age / TRAIL_LENGTH);
+        draw(cell);
+      }
     }
     context.globalAlpha = 1;
-    for (const cell of world) drawCell(cell);
+    for (const cell of world) draw(cell);
     context.globalAlpha = PREVIEW_OPACITY;
-    for (const cell of preview) drawCell(cell);
+    for (const cell of preview) draw(cell);
     context.globalAlpha = 1;
+  }
+
+  /** Numbers the lines along the top and left edges. */
+  #drawLabels({ scale, font, color, screenX, screenY, numbered }) {
+    const context = this.#context;
+    const size = LABEL_SIZE * scale;
+    const margin = LABEL_MARGIN * scale;
+    context.font = `${size}px ${font}`;
+    context.fillStyle = color('muted');
+    // The outline keeps labels readable over live cells.
+    context.strokeStyle = color('background');
+    context.lineWidth = margin;
+    context.lineJoin = 'round';
+    const draw = (n, x, y) => {
+      context.strokeText(formatCoordinate(n), x, y);
+      context.fillText(formatCoordinate(n), x, y);
+    };
+
+    for (const x of numbered.columns) {
+      const [n] = lineCoordinates([x, 0]);
+      draw(n, screenX(x) + margin, size + margin / 2);
+    }
+    for (const y of numbered.rows) {
+      const [, n] = lineCoordinates([0, y]);
+      const baseline = screenY(y) - margin;
+      const isBelowTopLabels = baseline > 2 * (size + margin);
+      if (isBelowTopLabels) draw(n, LABEL_INDENT * scale, baseline);
+    }
   }
 }
