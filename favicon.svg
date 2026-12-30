@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-.75 -.75 4.5 4.5" fill="#fff">
   <title>Glider</title>
-  <rect x="-.75" y="-.75" width="4.5" height="4.5" rx="1" fill="#000" />
+  <rect x="-.75" y="-.75" width="4.5" height="4.5" fill="#000" />
   <path d="M1.05.05h.9v.9h-.9zM2.05 1.05h.9v.9h-.9zM.05 2.05h.9v.9h-.9zM1.05 2.05h.9v.9h-.9zM2.05 2.05h.9v.9h-.9z" />
 </svg>
