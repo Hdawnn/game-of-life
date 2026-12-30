@@ -91,6 +91,7 @@ Some milestones:
 | 1982 | In _Winning Ways_, Conway and his co-authors show that gliders can carry signals through logic gates: the Game of Life can compute anything a computer can. |
 | 1984 | Gosper publishes [Hashlife](https://en.wikipedia.org/wiki/Hashlife), an algorithm that leaps through billions of generations of regular patterns.           |
 | 2010 | Andrew Wade builds [Gemini](https://conwaylife.com/wiki/Gemini), a spaceship that moves by building a copy of itself and destroying the original.           |
+| 2016 | zdr, a member of the forums, finds the [Copperhead](https://conwaylife.com/wiki/Copperhead), a spaceship of only 28 cells, overlooked for 46 years.         |
 | 2023 | The last two missing oscillators, of periods 19 and 41, are found: there is [one for every period](https://arxiv.org/abs/2312.02799).                       |
 
 The search goes on. [Catagolue](https://catagolue.hatsya.com), a shared census, runs random starts on the computers of volunteers and had recorded over 550,000 kinds of objects by 2026.
