@@ -1,4 +1,5 @@
 import { takeCensus } from './census.js';
+import { cellCoordinates, formatCoordinate } from './coordinates.js';
 import { listenToGestures } from './gestures.js';
 import { boundsOf, randomWorld } from './life.js';
 import { PATTERNS } from './patterns.js';
@@ -22,6 +23,7 @@ const renderer = new Renderer(board);
 const player = new Player(tick, $('speed').valueAsNumber);
 const pencil = new Pencil(simulation, viewport);
 let stamp = null; // the pattern being placed, if any
+let pointer = null; // where the mouse or finger is on the board, if it is there
 
 // Display
 
@@ -38,11 +40,20 @@ function coalesce(callback, schedule) {
   };
 }
 
+function showPosition() {
+  $('position').hidden = !pointer;
+  if (!pointer) return;
+  const [x, y] = cellCoordinates(viewport.cellAt(...pointer));
+  $('position-x').textContent = formatCoordinate(x);
+  $('position-y').textContent = formatCoordinate(y);
+}
+
 const requestRender = coalesce(() => {
   renderer.render(simulation, viewport, stamp?.preview);
   $('generation').textContent = simulation.generation.toLocaleString('en');
   $('population').textContent = simulation.world.size.toLocaleString('en');
   $('undo').disabled = !simulation.canUndo;
+  showPosition();
 }, requestAnimationFrame);
 
 const showCensus = () => renderCensus($('census-list'), takeCensus(simulation.world));
@@ -216,6 +227,14 @@ listenToGestures(board, {
     refresh();
   },
 });
+
+function trackPointer(event) {
+  if (!event.isPrimary) return;
+  pointer = event.type === 'pointerleave' ? null : [event.offsetX, event.offsetY];
+  showPosition();
+}
+
+for (const type of ['pointerdown', 'pointermove', 'pointerleave']) board.addEventListener(type, trackPointer);
 
 // Keyboard
 
