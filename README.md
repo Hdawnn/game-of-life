@@ -11,14 +11,14 @@ The Game of Life is a small universe made of a grid and three rules. Draw a few 
 Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone.
 
 <a href="https://hdawnn.github.io/game-of-life/">
-  <img src="docs/screenshot.png" alt="White cells on a black board: a Gosper glider gun firing gliders, with a list of the objects found">
+  <img src="docs/screenshot.png" alt="White cells on a black board: a Gosper glider gun firing gliders, each framed and listed with its position">
 </a>
 
 ## Features
 
 - **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge. Zoom out to see thousands of cells at once.
 - **Coordinates.** Numbered lines adapt to the zoom, and the cell under the pointer shows its position. They read like a graph: x to the right, y upwards, (0, 0) where the axes cross.
-- **Census.** Point at the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation. Click it to keep the list open.
+- **Radar.** Point at the counter at the top to see which known objects live on the whole board, and how many: blocks, blinkers, gliders and more, in any phase or orientation. Click one to frame it everywhere on the board and list its exact positions, live, then click a position to go there.
 - **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
 - **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
@@ -129,6 +129,7 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`patterns.js`](src/patterns.js)       | The pattern library, in the standard [RLE] format     |
 | [`rle.js`](src/rle.js)                 | The RLE parser                                        |
 | [`census.js`](src/census.js)           | Finds and names the objects in a world                |
+| [`radar.js`](src/radar.js)             | Locates the objects of one kind                       |
 | [`viewport.js`](src/viewport.js)       | Pan, zoom, and screen to world coordinates            |
 | [`coordinates.js`](src/coordinates.js) | The coordinates shown to the player                   |
 | [`tools.js`](src/tools.js)             | Draws cells and places patterns                       |
@@ -136,7 +137,7 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`renderer.js`](src/renderer.js)       | Draws the board on a canvas                           |
 | [`gestures.js`](src/gestures.js)       | Turns pointer and wheel events into gestures          |
 | [`player.js`](src/player.js)           | Runs the simulation at the chosen speed               |
-| [`views.js`](src/views.js)             | Builds the gallery and the census list                |
+| [`views.js`](src/views.js)             | Builds the gallery and the radar's list               |
 | [`main.js`](src/main.js)               | Connects everything to the page                       |
 
 To add a pattern, add a line to the library in `patterns.js`. Give it a `period` if it repeats: the tests then verify it, and the census recognises it.
