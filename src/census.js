@@ -6,7 +6,8 @@ import { PATTERNS } from './patterns.js';
  *
  * Cells that are at most two apart can influence the same neighbour, so they belong to the same
  * object. Each object is then looked up by shape among every phase and orientation of the periodic
- * patterns in the library.
+ * patterns in the library. Some patterns, like the Copperhead, come apart into several objects in
+ * some phases: they are looked up by their largest piece, and the others must be in place.
  */
 
 const REACH = offsets(2);
@@ -27,10 +28,11 @@ export function findObjects(world) {
   return objects;
 }
 
-/** Identifies a shape wherever it is: moving an object adds the same number to all of its cells. */
-function signature(cells) {
+/** Separates where an object is from its shape: moving it adds the same number to all its cells. */
+function describe(cells) {
   const sorted = [...cells].sort((a, b) => a - b);
-  return sorted.map((cell) => cell - sorted[0]).join();
+  const [origin] = sorted;
+  return { origin, size: sorted.length, shape: sorted.map((cell) => cell - origin).join() };
 }
 
 const mirror = (cells) => new Set([...cells].map(coords).map(([x, y]) => key(-x, y)));
@@ -42,26 +44,52 @@ function orientations(cells) {
   return [...turned, ...turned.map(mirror)];
 }
 
+/** Every phase and orientation, by the shape of its largest piece. */
 const KNOWN = new Map();
+let largest = 0;
 for (const pattern of PATTERNS) {
   let phase = pattern.cells;
   for (let i = 0; i < (pattern.period ?? 0); i++) {
-    for (const cells of orientations(phase)) KNOWN.set(signature(cells), pattern);
+    for (const cells of orientations(phase)) {
+      const pieces = findObjects(cells).map(describe);
+      const [main, ...others] = pieces.sort((a, b) => b.size - a.size);
+      const rest = others.map(({ origin, shape }) => ({ shift: origin - main.origin, shape }));
+      KNOWN.set(main.shape, { pattern, rest });
+      largest = Math.max(largest, main.size);
+    }
     phase = step(phase);
   }
 }
 
-const LARGEST = Math.max(...[...KNOWN.keys()].map((shape) => shape.split(',').length));
-
 /** Counts the known patterns in a world, most common first, and the objects left unidentified. */
 export function takeCensus(world) {
   const counts = new Map();
+  const shapes = new Map();
   let unknown = 0;
   for (const cells of findObjects(world)) {
-    const pattern = cells.length <= LARGEST && KNOWN.get(signature(cells));
-    if (pattern) counts.set(pattern, (counts.get(pattern) ?? 0) + 1);
-    else unknown++;
+    if (cells.length > largest) {
+      unknown++;
+      continue;
+    }
+    const { origin, shape } = describe(cells);
+    shapes.set(origin, shape);
   }
+
+  const identify = (inPieces) => {
+    for (const [origin, shape] of shapes) {
+      const known = KNOWN.get(shape);
+      if (!known || known.rest.length > 0 !== inPieces) continue;
+      if (!known.rest.every((piece) => shapes.get(origin + piece.shift) === piece.shape)) continue;
+      for (const { shift } of known.rest) shapes.delete(origin + shift);
+      shapes.delete(origin);
+      counts.set(known.pattern, (counts.get(known.pattern) ?? 0) + 1);
+    }
+  };
+  // Patterns in several pieces come first, so that a piece is never counted on its own.
+  identify(true);
+  identify(false);
+  unknown += shapes.size;
+
   // Starting from the library order keeps ties from swapping places between generations.
   const found = PATTERNS.filter((pattern) => counts.has(pattern))
     .map((pattern) => ({ pattern, count: counts.get(pattern) }))
