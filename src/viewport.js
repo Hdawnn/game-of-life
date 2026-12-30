@@ -1,4 +1,4 @@
-const MIN_ZOOM = 0.1;
+const MIN_ZOOM = 0.01;
 const MAX_ZOOM = 48;
 const DEFAULT_ZOOM = 14;
 
@@ -75,5 +75,17 @@ export class Viewport {
     const [left, top] = this.cellAt(0, 0);
     const [right, bottom] = this.toWorld(this.width, this.height).map(Math.ceil);
     return { left, top, width: right - left, height: bottom - top };
+  }
+
+  /** The area on screen, extended on every side until its longest side counts `size` cells. */
+  surroundings(size) {
+    const { width, height } = this.visibleArea();
+    const ratio = Math.max(1, size / Math.max(width, height));
+    const extended = { width: Math.round(width * ratio), height: Math.round(height * ratio) };
+    return {
+      left: Math.round(this.x - extended.width / 2),
+      top: Math.round(this.y - extended.height / 2),
+      ...extended,
+    };
   }
 }
