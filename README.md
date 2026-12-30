@@ -19,7 +19,7 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 - **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge. Zoom out to see thousands of cells at once.
 - **Coordinates.** Numbered lines adapt to the zoom, and the cell under the pointer shows its position. They read like a graph: x to the right, y upwards, (0, 0) where the axes cross.
 - **Census.** Point at the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation. Click it to keep the list open.
-- **Radar.** A page of its own, next to the counter. It shows the farthest, rarest, largest and fastest objects on the whole board, then every kind with the exact position of each object, live. Click one to go there. Rarity comes from [Catagolue](https://catagolue.hatsya.com/census/b3s23/C1), which has recorded what random starts leave behind over 7 quadrillion times.
+- **Radar.** A page of its own, next to the counter. It shows the farthest, rarest, largest and fastest objects on the whole board, then every kind with the exact position of each object, live. Click one to go there. An object it has no name for is observed on its own for up to 60 generations, to tell if it is a still life, an oscillator, a spaceship, or still changing. Rarity comes from [Catagolue](https://catagolue.hatsya.com/census/b3s23/C1), which has recorded what random starts leave behind over 7 quadrillion times.
 - **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
 - **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
@@ -133,6 +133,7 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`patterns.js`](src/patterns.js)       | The pattern library, in the standard [RLE] format     |
 | [`rle.js`](src/rle.js)                 | The RLE parser                                        |
 | [`census.js`](src/census.js)           | Finds and names the objects in a world                |
+| [`behaviour.js`](src/behaviour.js)     | Tells what an unknown object does                     |
 | [`radar.js`](src/radar.js)             | Locates every object, and finds the records           |
 | [`viewport.js`](src/viewport.js)       | Pan, zoom, and screen to world coordinates            |
 | [`coordinates.js`](src/coordinates.js) | The coordinates shown to the player                   |

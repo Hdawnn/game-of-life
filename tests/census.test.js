@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { findObjects, takeCensus } from '../src/census.js';
 import { coords, key, translate } from '../src/life.js';
 import { PATTERNS } from '../src/patterns.js';
+import { parseRle } from '../src/rle.js';
 import { pattern, run, worldOf } from './helpers.js';
 
 const summary = (world) => {
@@ -65,6 +66,16 @@ test('the pieces of a pattern are only counted together', () => {
   const [first, second, third] = findObjects(copperhead).sort((a, b) => b.length - a.length);
   assert.deepEqual(summary(new Set([...first, ...second])), { found: [], unknown: 2 });
   assert.deepEqual(summary(new Set([...first, ...third])), { found: [['Block', 1]], unknown: 1 });
+});
+
+test('neighbours that leave each other alone are counted separately', () => {
+  // Four blinkers known as a traffic light, and two blocks known as a bi-block.
+  const light = parseRle('2b3o2$o5bo$o5bo$o5bo2$2b3o!');
+  for (const world of [light, run(light, 1)])
+    assert.deepEqual(summary(world), { found: [['Blinker', 4]], unknown: 0 });
+  assert.deepEqual(summary(parseRle('2ob2o$2ob2o!')), { found: [['Block', 2]], unknown: 0 });
+  // Here a blinker is about to disturb a block.
+  assert.deepEqual(summary(parseRle('2o$2o2$2b3o!')), { found: [], unknown: 1 });
 });
 
 test('the ash of the R-pentomino is fully identified', () => {
