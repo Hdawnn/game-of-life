@@ -49,6 +49,7 @@ button {
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:hover {
@@ -88,6 +89,10 @@ svg {
   overscroll-behavior: contain;
 }
 
+.muted {
+  color: var(--muted);
+}
+
 .thumbnail {
   fill: var(--cell);
   stroke: none;
@@ -111,13 +116,37 @@ svg {
   cursor: grabbing;
 }
 
-/* Census */
+/* Header: the census, and the way to the radar */
 
-#census {
+.header {
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
   left: 50%;
+  display: flex;
+  gap: 8px;
   translate: -50%;
+}
+
+#census {
+  position: relative;
+}
+
+#radar {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  color: var(--muted);
+}
+
+#radar:hover {
+  background: linear-gradient(var(--hover), var(--hover)) var(--background);
+  color: var(--text);
+}
+
+.radar-icon,
+.board-icon {
+  width: 18px;
+  height: 18px;
 }
 
 summary {
@@ -152,40 +181,129 @@ summary b {
   rotate: 180deg;
 }
 
-#census-list {
+/* The list hangs below the census, so that opening it moves nothing. */
+
+.census-list {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: -1px;
+  width: max-content;
+  min-width: calc(100% + 2px);
   max-height: 40vh;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
+  padding: 6px 18px 12px;
+  border: 1px solid var(--line);
+  background: var(--background);
   list-style: none;
 }
 
-#census-list:empty::before {
-  padding: 0 18px;
-  content: "No life yet";
-}
-
-.kind,
-.back,
-.place {
+.census-list li {
   display: flex;
   gap: 12px;
   align-items: center;
-  width: 100%;
-  padding: 4px 18px;
+  padding: 4px 0;
+}
+
+.census-list .thumbnail {
+  width: 22px;
+  height: 22px;
+}
+
+.census-list b {
+  margin-left: auto;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* A click always lands on the button, even if its content changes in the meantime. */
-.kind > *,
-.back > *,
-.place > * {
-  pointer-events: none;
+/* Radar: a page between the header and the few controls that matter there */
+
+#radar-page {
+  position: fixed;
+  inset: 66px 0 74px;
+  padding: 16px max(16px, 50% - 360px) 24px;
+  border: solid var(--line);
+  border-width: 1px 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.kind b,
-.back b {
-  margin-left: auto;
+.on-radar main {
+  visibility: hidden;
+}
+
+.on-radar .chevron,
+.on-radar .board-only {
+  display: none;
+}
+
+#records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 12px 4px;
+  border: 1px solid var(--line);
+  text-wrap: balance;
+}
+
+.record:disabled {
+  opacity: 0.5;
+}
+
+.record .thumbnail {
+  width: 80%;
+  height: 48px;
+  margin: 8px 0;
+}
+
+.record b,
+.kind b {
   font-weight: 600;
+}
+
+.position {
+  color: var(--muted);
+}
+
+.position b {
+  margin-right: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+#kinds {
+  padding: 0;
+  list-style: none;
+}
+
+/* The titles share the columns of the rows below them. */
+
+.titles {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.titles,
+.kind {
+  display: grid;
+  grid-template-columns: 22px 1fr auto 6ch;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.titles:has(+ :empty) {
+  display: none;
+}
+
+.kind[aria-expanded="true"] {
+  background: var(--hover);
 }
 
 .kind .thumbnail {
@@ -193,38 +311,27 @@ summary b {
   height: 22px;
 }
 
-.arrow {
-  width: 16px;
-  height: 16px;
-  margin: 0 -4px;
-  color: var(--muted);
+.titles :nth-child(n + 3),
+.kind .muted,
+.kind b {
+  text-align: right;
 }
 
-/* While locating a kind: a way back, then the coordinates of each object. */
-
-.back {
-  padding: 7px 18px;
-}
-
-li:has(.back) {
-  position: sticky;
-  top: -6px;
-  border-bottom: 1px solid var(--line);
-  margin: -6px 0 6px;
-  background: var(--background);
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 
 .place {
-  display: grid;
-  grid-template-columns: auto 1fr auto 1fr;
-  gap: 8px;
-  color: var(--muted);
+  padding: 7px 12px;
   text-align: left;
 }
 
-.place b {
-  color: var(--text);
-  font-weight: 600;
+/* A click always lands on the button, even if its content changes in the meantime. */
+.record > *,
+.kind > *,
+.place > * {
+  pointer-events: none;
 }
 
 /* Dock */
@@ -316,10 +423,12 @@ li:has(.back) {
   outline-offset: -5px;
 }
 
-/* These two buttons show what they switch to. */
+/* These buttons show what they switch to. */
 
 #play[aria-label="Pause"] .play-icon,
 #play[aria-label="Play"] .pause-icon,
+#radar[aria-label="Radar"] .board-icon,
+#radar[aria-label="Board"] .radar-icon,
 #move[aria-label="Draw mode"] .move-icon,
 #move[aria-label="Move mode"] .draw-icon {
   display: none;
@@ -371,6 +480,14 @@ li:has(.back) {
   #speed {
     grid-column: 1 / -1;
     width: auto;
+  }
+
+  .on-radar .toolbar {
+    grid-template-columns: 48px 48px 1fr;
+  }
+
+  .on-radar #speed {
+    grid-column: auto;
   }
 }
 

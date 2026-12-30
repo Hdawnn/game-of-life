@@ -93,19 +93,3 @@ test('a line has no holes and includes both ends', () => {
     assert.equal(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), 1);
   }
 });
-
-test('goTo centres an object in a band of the screen, without zooming out for small ones', () => {
-  const view = new Viewport();
-  view.resize(1000, 800);
-  view.zoom = 0.5;
-  view.goTo({ left: 1000, top: -2000, width: 2, height: 2 }, 300, 700);
-  assert.deepEqual(view.toWorld(500, 500), [1001, -1999]);
-  assert.equal(view.zoom, 14);
-
-  view.zoom = 30;
-  view.goTo({ left: 0, top: 0, width: 2, height: 2 }, 300, 700);
-  assert.equal(view.zoom, 30);
-
-  view.goTo({ left: 0, top: 0, width: 10, height: 100 }, 300, 700);
-  assert.equal(view.zoom, 3);
-});

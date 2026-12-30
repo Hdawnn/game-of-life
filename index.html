@@ -15,18 +15,41 @@
       <canvas id="board" role="img" aria-label="Board: click or drag to draw cells"></canvas>
     </main>
 
-    <details id="census" class="panel">
-      <summary id="census-summary" title="Click to keep open">
-        <h1>Life</h1>
-        <span>Gen <b id="generation">0</b></span>
-        <span>Pop <b id="population">0</b></span>
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-      </summary>
-      <ul id="census-list" class="scroll"></ul>
-    </details>
+    <section id="radar-page" class="scroll" aria-label="Radar" hidden>
+      <div id="records"></div>
+      <div class="titles">
+        <span></span>
+        <span>Object</span>
+        <span title="Among the objects left by random starts, according to Catagolue">Rarity</span>
+        <span>Count</span>
+      </div>
+      <ul id="kinds"></ul>
+    </section>
+
+    <div class="header">
+      <details id="census" class="panel">
+        <summary id="census-summary" title="Click to keep open">
+          <h1>Life</h1>
+          <span>Gen <b id="generation">0</b></span>
+          <span>Pop <b id="population">0</b></span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <ul id="census-list" class="census-list scroll"></ul>
+      </details>
+      <button id="radar" class="panel" type="button" aria-label="Radar" title="Radar or board (L)">
+        <svg class="radar-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="4.5" />
+          <path class="solid" d="M12 12V3a9 9 0 0 1 7.8 4.5z" />
+        </svg>
+        <svg class="board-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" />
+        </svg>
+      </button>
+    </div>
 
     <div class="dock">
-      <div id="position" class="panel" hidden>X <b id="position-x"></b> Y <b id="position-y"></b></div>
+      <div id="position" class="panel board-only" hidden>X <b id="position-x"></b> Y <b id="position-y"></b></div>
       <div id="placement" class="panel" hidden>
         <button id="place" type="button" title="Place here">Place <b id="placement-name"></b></button>
         <button id="rotate" type="button" aria-label="Rotate" title="Rotate (R)">
@@ -46,23 +69,23 @@
         <button id="step" type="button" aria-label="Step" title="Next generation (S)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 5v14l9-7zM16 5h2v14h-2z" /></svg>
         </button>
-        <button id="undo" type="button" aria-label="Undo" title="Undo (Z)" disabled>
+        <button id="undo" class="board-only" type="button" aria-label="Undo" title="Undo (Z)" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h15v10h-9" /></svg>
         </button>
-        <button id="patterns" type="button" aria-label="Patterns" title="Patterns (P)" popovertarget="gallery">
+        <button id="patterns" class="board-only" type="button" aria-label="Patterns" title="Patterns (P)" popovertarget="gallery">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
           </svg>
         </button>
-        <button id="random" type="button" aria-label="Randomize" title="Randomize (R)">
+        <button id="random" class="board-only" type="button" aria-label="Randomize" title="Randomize (R)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M17 4l3 3-3 3M17 14l3 3-3 3" />
           </svg>
         </button>
-        <button id="clear" type="button" aria-label="Clear" title="Clear (C)">
+        <button id="clear" class="board-only" type="button" aria-label="Clear" title="Clear (C)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg>
         </button>
-        <button id="move" type="button" aria-label="Move mode" title="Move or draw (M)">
+        <button id="move" class="board-only" type="button" aria-label="Move mode" title="Move or draw (M)">
           <svg class="move-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
           </svg>
@@ -70,7 +93,7 @@
             <path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4" />
           </svg>
         </button>
-        <button id="fit" type="button" aria-label="Fit to screen" title="Fit to screen (F)">
+        <button id="fit" class="board-only" type="button" aria-label="Fit to screen" title="Fit to screen (F)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
         </button>
         <input id="speed" type="range" min="1" max="60" value="12" aria-label="Generations per second" title="Speed" />

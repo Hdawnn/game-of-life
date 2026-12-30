@@ -58,14 +58,6 @@ export class Viewport {
     this.makeRoomFor({ width, height });
   }
 
-  /** Brings a rectangle into a band of the screen, close enough to tell its cells apart. */
-  goTo({ left, top, width, height }, bandTop, bandBottom) {
-    const largest = FIT_RATIO * Math.min(this.width / width, (bandBottom - bandTop) / height);
-    this.zoom = clamp(Math.max(this.zoom, DEFAULT_ZOOM), MIN_ZOOM, Math.max(MIN_ZOOM, largest));
-    const shift = (bandTop + bandBottom - this.height) / 2;
-    this.#centreOn(left + width / 2, top + height / 2 - shift / this.zoom);
-  }
-
   /** Zooms out, only if needed, until something of the given size fits on screen. */
   makeRoomFor({ width, height }) {
     const largest = FIT_RATIO * Math.min(this.width / width, this.height / height);
