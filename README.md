@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml/badge.svg)](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml)
 
-[Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) on an endless board, in the browser. Plain HTML, CSS and JavaScript: no framework, no build step, no runtime dependency.
+A clean, minimal version of [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life), on an endless board, in the browser.
+
+The Game of Life is a small universe made of a grid and three rules. Draw a few cells, press play and watch: some patterns freeze, some blink, some travel forever, and some build others. More than fifty years after its invention, people are still discovering new ones.
 
 [![Play](docs/play.svg)](https://hdawnn.github.io/game-of-life/)
 
@@ -20,14 +22,6 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 - **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
 - **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
-
-## Rules
-
-Every cell has eight neighbours. From one generation to the next:
-
-- a dead cell with exactly three live neighbours comes to life;
-- a live cell with two or three live neighbours survives;
-- every other cell dies or stays dead.
 
 ## Controls
 
@@ -49,6 +43,58 @@ Once picked, a pattern follows the pointer: click or tap where it should go. Unt
 
 Everything with a key also has a button. In move mode, dragging moves the board instead of drawing, and the button turns into a pencil that takes you back. The game pauses by itself once nothing changes any more.
 
+## About the Game of Life
+
+The British mathematician John Conway invented it, and Martin Gardner made it famous in the October 1970 issue of [Scientific American](https://www.ibiblio.org/lifepatterns/october1970.html). It is a game without players: you choose the starting position, and the rules do the rest.
+
+### How it works
+
+Every cell of the grid is either alive or dead, and has eight neighbours. Time moves in steps, called generations. At each step, all the cells change together:
+
+- a dead cell with exactly three live neighbours comes to life;
+- a live cell with two or three live neighbours survives;
+- every other cell dies or stays dead.
+
+![Five generations of a glider: the last has the same shape as the first, one cell further right and down](docs/glider.svg)
+
+No rule mentions movement. Yet after four generations, the pattern above is back in the same shape, one cell further along the diagonal. It is called a glider.
+
+### Principles
+
+- **Simple rules, complex behaviour.** Everything on the board, from a blinker to a working computer, comes from the three rules above. This is called emergence.
+- **No chance involved.** The same start always leads to the same future. Only the Randomize button rolls dice, to choose a start.
+- **Hard to predict.** Five cells, the R-pentomino, take 1,103 generations to settle. It is even proven that no program can tell, for every start, whether a given pattern will ever appear. Often, the only way to know is to run the game.
+- **A speed limit.** A cell only feels its neighbours, so nothing travels faster than one cell per generation. Players call it the speed of light.
+- **No way back.** Different positions can lead to the same next one, so the past cannot be worked out from the present. Some positions, called [Gardens of Eden](https://en.wikipedia.org/wiki/Garden_of_Eden_(cellular_automaton)), have no possible past at all.
+
+### Families of patterns
+
+| Family      | What it does                               | In the gallery                       |
+| ----------- | ------------------------------------------ | ------------------------------------ |
+| Still lifes | Never change                               | Block, Beehive, Eater...             |
+| Oscillators | Repeat in place                            | Blinker, Pulsar...                   |
+| Spaceships  | Repeat while travelling                    | Glider, Lightweight...               |
+| Guns        | Repeat, and fire a spaceship each time     | Gosper glider gun, Simkin glider gun |
+| Methuselahs | Start tiny, and take a long time to settle | R-pentomino, Acorn, Diehard          |
+
+### Research
+
+Since the future of a pattern can rarely be deduced, new ones have to be searched for, by hand or with clever programs. There is no shortage of them: with exactly 34 cells, there are already [35,422,864,104 different still lifes](https://oeis.org/A019473).
+
+People search to answer mathematical questions, to find parts for ever smaller and faster machines, to test algorithms, and for the pleasure of being first. Many discoveries come from enthusiasts, who share them on the [ConwayLife.com](https://conwaylife.com) forums.
+
+Some milestones:
+
+| Year | Discovery                                                                                                                                                   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1970 | Bill Gosper's team at MIT finds the first gun. It proves that a pattern can grow forever, and wins the $50 prize offered by Conway.                         |
+| 1982 | In _Winning Ways_, Conway and his co-authors show that gliders can carry signals through logic gates: the Game of Life can compute anything a computer can. |
+| 1984 | Gosper publishes [Hashlife](https://en.wikipedia.org/wiki/Hashlife), an algorithm that leaps through billions of generations of regular patterns.           |
+| 2010 | Andrew Wade builds [Gemini](https://conwaylife.com/wiki/Gemini), a spaceship that moves by building a copy of itself and destroying the original.           |
+| 2023 | The last two missing oscillators, of periods 19 and 41, are found: there is [one for every period](https://arxiv.org/abs/2312.02799).                       |
+
+The search goes on. [Catagolue](https://catagolue.hatsya.com), a shared census, runs random starts on the computers of volunteers and had recorded over 550,000 kinds of objects by 2026.
+
 ## Getting started
 
 To run the game on your own computer, you need [Node.js](https://nodejs.org) 22 or later.
@@ -68,6 +114,10 @@ Then open the address shown in the terminal. The game itself is static: GitHub P
 | `npm test`       | Run the unit tests                                             |
 | `npm run lint`   | Check code style and common mistakes                           |
 | `npm run format` | Fix what can be fixed automatically                            |
+
+Plain HTML, CSS and JavaScript: no framework, no build step, no runtime dependency.
+
+Only live cells are stored, so empty space costs nothing, however large the board. To compute a generation, each live cell adds one to the count of its eight neighbours, and the counts then decide which cells live.
 
 The logic is kept apart from the browser, which makes it easy to test:
 
