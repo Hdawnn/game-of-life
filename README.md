@@ -4,10 +4,16 @@
 
 [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) on an endless board, in the browser. Plain HTML, CSS and JavaScript: no framework, no build step, no runtime dependency.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" alt="A Gosper glider gun firing gliders, with a list of the objects found on the board">
-</picture>
+[![Play](docs/play.svg)](https://hdawnn.github.io/game-of-life/)
+
+Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone.
+
+<a href="https://hdawnn.github.io/game-of-life/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+    <img src="docs/screenshot-light.png" alt="A Gosper glider gun firing gliders, with a list of the objects found on the board">
+  </picture>
+</a>
 
 ## Features
 
@@ -45,14 +51,14 @@ Everything with a key is also in the toolbar. In move mode, dragging moves the b
 
 ## Getting started
 
-Requires [Node.js](https://nodejs.org) 22 or later.
+To run the game on your own computer, you need [Node.js](https://nodejs.org) 22 or later.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open the address shown in the terminal. The game itself is static: to deploy it, serve `index.html`, `favicon.svg` and `src/` from any web server.
+Then open the address shown in the terminal. The game itself is static: GitHub Pages serves the `main` branch as it is, and any other web server would do.
 
 ## Development
 
