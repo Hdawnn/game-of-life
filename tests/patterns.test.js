@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { boundsOf, sameCells } from '../src/life.js';
+import { boundsOf, sameCells, translate } from '../src/life.js';
 import { CATEGORIES, PATTERNS } from '../src/patterns.js';
 import { parseRle } from '../src/rle.js';
-import { move, pattern, run, worldOf } from './helpers.js';
+import { pattern, run, worldOf } from './helpers.js';
 
 const travel = (from, to) => {
   const [a, b] = [boundsOf(from), boundsOf(to)];
@@ -23,7 +23,7 @@ for (const { name, period, cells } of PATTERNS.filter((candidate) => candidate.p
   test(`${name} repeats every ${period} generation(s), and no sooner`, () => {
     for (let i = 1; i <= period; i++) {
       const later = run(cells, i);
-      const repeats = sameCells(later, move(cells, ...travel(cells, later)));
+      const repeats = sameCells(later, translate(cells, ...travel(cells, later)));
       assert.equal(repeats, i === period, `after ${i}`);
     }
   });

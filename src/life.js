@@ -1,9 +1,8 @@
 /**
  * Conway's Game of Life on an unbounded plane.
  *
- * A world is a `Set` of live cells. Each cell is encoded as a single number, so moving a cell by
- * (dx, dy) is one addition: `cell + key(dx, dy) - key(0, 0)`. The encoding covers about a million
- * cells in every direction from the origin.
+ * A world is a `Set` of live cells. Each cell is encoded as a single number, so moving a cell is one
+ * addition. The encoding covers about a million cells in every direction from the origin.
  */
 
 const SPAN = 2 ** 21;
@@ -40,6 +39,11 @@ export function sameCells(a, b) {
   for (const cell of a) if (!b.has(cell)) return false;
   return true;
 }
+
+export const translate = (world, dx, dy) => new Set([...world].map((cell) => cell + dx * SPAN + dy));
+
+/** Turns a world a quarter clockwise around the origin. */
+export const rotate = (world) => new Set([...world].map(coords).map(([x, y]) => key(-y, x)));
 
 /** Smallest rectangle holding every live cell, or `null` for an empty world. */
 export function boundsOf(world) {

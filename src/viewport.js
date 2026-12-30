@@ -46,8 +46,14 @@ export class Viewport {
     const { left, top, width, height } = bounds ?? { left: 0, top: 0, width: 0, height: 0 };
     this.x = left + width / 2;
     this.y = top + height / 2;
-    const zoom = FIT_RATIO * Math.min(this.width / width, this.height / height);
-    this.zoom = clamp(zoom, MIN_ZOOM, DEFAULT_ZOOM);
+    this.zoom = DEFAULT_ZOOM;
+    this.makeRoomFor({ width, height });
+  }
+
+  /** Zooms out, only if needed, until something of the given size fits on screen. */
+  makeRoomFor({ width, height }) {
+    const largest = FIT_RATIO * Math.min(this.width / width, this.height / height);
+    this.zoom = clamp(this.zoom, MIN_ZOOM, Math.max(MIN_ZOOM, largest));
   }
 
   /** The visible cells, limited to `maxSize` cells a side around the centre. */

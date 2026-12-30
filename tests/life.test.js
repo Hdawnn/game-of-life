@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { boundsOf, coords, key, randomWorld, sameCells, step } from '../src/life.js';
+import { boundsOf, coords, key, randomWorld, rotate, sameCells, step, translate } from '../src/life.js';
 import { run, worldOf } from './helpers.js';
 
 test('cells survive a round trip through their encoding, negative coordinates included', () => {
@@ -45,6 +45,13 @@ test('worlds are compared by content', () => {
   assert.ok(sameCells(worldOf([1, 2], [3, 4]), worldOf([3, 4], [1, 2])));
   assert.ok(!sameCells(worldOf([1, 2]), worldOf([2, 1])));
   assert.ok(!sameCells(worldOf([1, 2]), worldOf([1, 2], [3, 4])));
+});
+
+test('worlds can be moved and turned', () => {
+  const corner = worldOf([0, 0], [2, 0], [0, 1]);
+  assert.ok(sameCells(translate(corner, -3, 5), worldOf([-3, 5], [-1, 5], [-3, 6])));
+  assert.ok(sameCells(rotate(corner), worldOf([0, 0], [0, 2], [-1, 0])));
+  assert.ok(sameCells(rotate(rotate(rotate(rotate(corner)))), corner));
 });
 
 test('bounds enclose every cell', () => {
