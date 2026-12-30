@@ -9,10 +9,7 @@
 Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone.
 
 <a href="https://hdawnn.github.io/game-of-life/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-    <img src="docs/screenshot-light.png" alt="A Gosper glider gun firing gliders, with a list of the objects found on the board">
-  </picture>
+  <img src="docs/screenshot.png" alt="White cells on a black board: a Gosper glider gun firing gliders, with a list of the objects found">
 </a>
 
 ## Features
@@ -21,7 +18,7 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 - **Census.** Open the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation.
 - **Pattern gallery.** Still lifes, oscillators, spaceships, guns and methuselahs, ready to run.
 - **Undo.** Take back a drawing, a clear, or rewind a whole run.
-- **Made for every screen.** Mouse, touch and keyboard, light and dark themes.
+- **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
 
 ## Rules
 

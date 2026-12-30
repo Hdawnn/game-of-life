@@ -1,26 +1,13 @@
 :root {
-  color-scheme: light dark;
-  --background: #fafaf8;
-  --panel: rgb(255 255 255 / 0.85);
-  --text: #1c1a17;
-  --muted: #6b665e;
-  --line: rgb(0 0 0 / 0.09);
-  --grid: rgb(0 0 0 / 0.05);
-  --cell: #ea580c;
-  --on-cell: #fff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0b0d;
-    --panel: rgb(26 26 30 / 0.85);
-    --text: #f3f2ef;
-    --muted: #a09b92;
-    --line: rgb(255 255 255 / 0.1);
-    --grid: rgb(255 255 255 / 0.045);
-    --cell: #fb923c;
-    --on-cell: #1c1a17;
-  }
+  color-scheme: dark;
+  --background: #000;
+  --panel: rgb(20 20 20 / 0.85);
+  --text: #fff;
+  --muted: #a3a3a3;
+  --line: rgb(255 255 255 / 0.14);
+  --grid: rgb(255 255 255 / 0.07);
+  --cell: #fff;
+  --on-cell: #000;
 }
 
 /* Base */
@@ -96,7 +83,6 @@ svg {
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.08);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -237,8 +223,7 @@ summary b {
 }
 
 .toolbar [aria-pressed="true"] {
-  background: var(--line);
-  color: var(--cell);
+  background: rgb(255 255 255 / 0.28);
 }
 
 #play[aria-label="Pause"] .play-icon,
@@ -273,7 +258,7 @@ summary b {
 }
 
 #gallery::backdrop {
-  background: rgb(0 0 0 / 0.3);
+  background: rgb(0 0 0 / 0.5);
 }
 
 #gallery h2 {
