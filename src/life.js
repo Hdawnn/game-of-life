@@ -10,7 +10,10 @@ const SPAN = 2 ** 26;
 const HALF = SPAN / 2;
 
 export const key = (x, y) => (x + HALF) * SPAN + (y + HALF);
-export const coords = (cell) => [Math.floor(cell / SPAN) - HALF, (cell % SPAN) - HALF];
+export function coords(cell) {
+  const column = Math.floor(cell / SPAN);
+  return [column - HALF, cell - column * SPAN - HALF];
+}
 
 /** Differences between a cell and every other cell at most `radius` away, diagonals included. */
 export function offsets(radius) {
@@ -21,18 +24,40 @@ export function offsets(radius) {
   return result;
 }
 
-const NEIGHBOURS = offsets(1);
-
-/** Returns the next generation; the given world is left untouched. */
+/**
+ * Returns the next generation; the given world is left untouched.
+ *
+ * Once sorted, cells are in columns, from left to right, and from top to bottom in each. Three
+ * cursors go through them together, one column apart, so the neighbours of a cell are always at hand.
+ */
 export function step(world) {
-  const counts = new Map();
-  for (const cell of world) {
-    for (const offset of NEIGHBOURS) counts.set(cell + offset, (counts.get(cell + offset) ?? 0) + 1);
-  }
-  // Birth with 3 neighbours, survival with 2 or 3.
+  const cells = new Float64Array(world.size + 1);
+  let size = 0;
+  for (const cell of world) cells[size++] = cell;
+  cells[size] = Infinity; // stops the cursors
+  cells.sort();
+
   const next = new Set();
-  for (const [cell, n] of counts) if (n === 3 || (n === 2 && world.has(cell))) next.add(cell);
-  return next;
+  let [left, middle, right] = [0, 0, 0];
+  for (let cell = -Infinity; ; cell++) {
+    while (cells[left] < cell - SPAN - 1) left++;
+    while (cells[middle] < cell - 1) middle++;
+    while (cells[right] < cell + SPAN - 1) right++;
+    // Straight to the next place that has a neighbour.
+    cell = Math.max(cell, Math.min(cells[left] + SPAN, cells[middle], cells[right] - SPAN) - 1);
+    if (cell === Infinity) return next;
+
+    let count = 0; // in a square of 3 by 3, the cell itself included
+    let alive = false;
+    for (let i = left; cells[i] <= cell - SPAN + 1; i++) count++;
+    for (let i = middle; cells[i] <= cell + 1; i++) {
+      count++;
+      if (cells[i] === cell) alive = true;
+    }
+    for (let i = right; cells[i] <= cell + SPAN + 1; i++) count++;
+    // Birth with 3 neighbours, survival with 2 or 3.
+    if (count === 3 || (count === 4 && alive)) next.add(cell);
+  }
 }
 
 export function sameCells(a, b) {
