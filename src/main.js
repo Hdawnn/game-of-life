@@ -1,4 +1,3 @@
-import { takeCensus } from './census.js';
 import { cellCoordinates, formatCoordinate } from './coordinates.js';
 import { listenToGestures } from './gestures.js';
 import { boundsOf, randomWorld } from './life.js';
@@ -16,6 +15,9 @@ const MAX_RANDOM_SIZE = 200;
 
 /** Time between two updates of the census or of the radar, in milliseconds. */
 const CENSUS_INTERVAL = 250;
+
+/** Time that each update may spend observing unnamed objects, in milliseconds: less while playing. */
+const OBSERVATION_BUDGET = { playing: 6, paused: 40 };
 
 const $ = (id) => document.getElementById(id);
 const board = $('board');
@@ -60,11 +62,19 @@ const requestRender = coalesce(() => {
   showPosition();
 }, requestAnimationFrame);
 
-const showCensus = () => renderCensus($('census-list'), takeCensus(simulation.world));
+/** Lists what lives on the board. If there was too much to observe, another update will follow. */
+function takeStock() {
+  const budget = player.running ? OBSERVATION_BUDGET.playing : OBSERVATION_BUDGET.paused;
+  const { kinds, isComplete } = survey(simulation.world, budget);
+  if (!isComplete) requestLists();
+  return kinds;
+}
+
+const showCensus = () => renderCensus($('census-list'), takeStock());
 
 function showRadar() {
   const containers = { records: $('records'), kinds: $('kinds') };
-  renderRadar(containers, survey(simulation.world), openKind, { onOpen: openKindOnRadar, onGoTo: goTo });
+  renderRadar(containers, takeStock(), openKind, { onOpen: openKindOnRadar, onGoTo: goTo });
 }
 
 const requestLists = coalesce(

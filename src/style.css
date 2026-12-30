@@ -33,6 +33,7 @@ body {
     sans-serif;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -49,7 +50,6 @@ button {
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 button:hover {
@@ -189,6 +189,8 @@ summary b {
   left: -1px;
   width: max-content;
   min-width: calc(100% + 2px);
+  /* Up to the edge of the screen, less a small margin: the header is centred. */
+  max-width: calc(50vw + 50% + 14px);
   max-height: 40vh;
   padding: 6px 18px 12px;
   border: 1px solid var(--line);
@@ -201,9 +203,11 @@ summary b {
   gap: 12px;
   align-items: center;
   padding: 4px 0;
+  text-wrap: balance;
 }
 
 .census-list .thumbnail {
+  flex: none;
   width: 22px;
   height: 22px;
 }
@@ -306,7 +310,9 @@ summary b {
   background: var(--hover);
 }
 
-.kind .thumbnail {
+.kind .thumbnail,
+.place .thumbnail {
+  flex: none;
   width: 22px;
   height: 22px;
 }
@@ -323,6 +329,9 @@ summary b {
 }
 
 .place {
+  display: flex;
+  gap: 10px;
+  align-items: center;
   padding: 7px 12px;
   text-align: left;
 }
