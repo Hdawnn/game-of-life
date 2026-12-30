@@ -1,7 +1,7 @@
 import { coords } from './life.js';
 import { TRAIL_LENGTH } from './simulation.js';
 
-const TRAIL_OPACITY = 0.28;
+const TRAIL_OPACITY = 0.22;
 const PREVIEW_OPACITY = 0.55;
 const MIN_ZOOM_FOR_GRID = 8;
 const MIN_ZOOM_FOR_GAPS = 5;

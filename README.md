@@ -15,7 +15,7 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 ## Features
 
 - **Endless board.** Zoom out and follow gliders as far as they go: nothing wraps around or hits a wall.
-- **Census.** Open the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation.
+- **Census.** Point at the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation. Click it to keep the list open.
 - **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
 - **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
