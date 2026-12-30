@@ -46,6 +46,17 @@ test('fitting centres a rectangle and makes all of it visible', () => {
   assert.deepEqual([view.x, view.y], [0, 0]);
 });
 
+test('making room only ever zooms out, and stays in place', () => {
+  const view = viewport();
+  view.pan(70, 0);
+  const { x, zoom } = view;
+  view.makeRoomFor({ width: 3, height: 3 });
+  assert.equal(view.zoom, zoom);
+  view.makeRoomFor({ width: 100, height: 3 });
+  assert.ok(view.zoom * 100 < view.width);
+  assert.equal(view.x, x);
+});
+
 test('the visible area can be capped', () => {
   const view = viewport();
   view.zoomAt(400, 300, 0.01);

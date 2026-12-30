@@ -16,8 +16,8 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 
 - **Endless board.** Zoom out and follow gliders as far as they go: nothing wraps around or hits a wall.
 - **Census.** Open the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation.
-- **Pattern gallery.** Still lifes, oscillators, spaceships, guns and methuselahs, ready to run.
-- **Undo.** Take back a drawing, a clear, or rewind a whole run.
+- **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
+- **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
 
 ## Rules
@@ -44,7 +44,9 @@ Every cell has eight neighbours. From one generation to the next:
 | Move mode       |                               |             | `M`     |
 | Fit to screen   |                               |             | `F`     |
 
-Everything with a key is also in the toolbar. In move mode, dragging moves the board instead of drawing. The game pauses by itself once nothing changes any more.
+Once picked, a pattern follows the pointer: click or tap where it should go. Until then, `R` turns it and `Escape` puts it away.
+
+Everything with a key also has a button. In move mode, dragging moves the board instead of drawing. The game pauses by itself once nothing changes any more.
 
 ## Getting started
 
@@ -76,6 +78,7 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`rle.js`](src/rle.js)               | The RLE parser                                        |
 | [`census.js`](src/census.js)         | Finds and names the objects in a world                |
 | [`viewport.js`](src/viewport.js)     | Pan, zoom, and screen to world coordinates            |
+| [`tools.js`](src/tools.js)           | Draws cells and places patterns                       |
 | [`line.js`](src/line.js)             | Joins the points of a fast stroke                     |
 | [`renderer.js`](src/renderer.js)     | Draws the board on a canvas                           |
 | [`gestures.js`](src/gestures.js)     | Turns pointer and wheel events into gestures          |
