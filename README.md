@@ -1,30 +1,60 @@
-# Game of Life
+# Endless Life
 
 [![CI](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml/badge.svg)](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml)
 
-A clean, minimal version of [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life), on an endless board, in the browser.
-
-The Game of Life is a small universe made of a grid and three rules. Draw a few cells, press play and watch: some patterns freeze, some blink, some travel forever, and some build others. More than fifty years after its invention, people are still discovering new ones.
+[Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) on an endless board, with a radar that locates everything that lives on it.
 
 [![Play](docs/play.svg)](https://hdawnn.github.io/game-of-life/)
 
-Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone.
+Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone. There is nothing to install.
 
-<a href="https://hdawnn.github.io/game-of-life/">
-  <img src="docs/screenshot.png" alt="White cells on a black board: a Gosper glider gun firing gliders, with a list of the objects found">
-</a>
+[![White cells on a black board: a Gosper glider gun fires a glider every 30 generations](docs/gun.gif)](https://hdawnn.github.io/game-of-life/)
+
+The Game of Life is a small universe made of a grid and three rules. Draw a few cells, press play and watch: some patterns freeze, some blink, some travel forever, and some build others. More than fifty years after its invention, people are still discovering new ones.
 
 ## Features
 
-- **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge. Zoom out to see thousands of cells at once.
-- **Coordinates.** Numbered lines adapt to the zoom, and the cell under the pointer shows its position. They read like a graph: x to the right, y upwards, (0, 0) where the axes cross.
-- **Census.** Point at the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation. Click it to keep the list open.
-- **Radar.** A page of its own, next to the counter. It shows the farthest, rarest, largest and fastest objects on the whole board, then every kind with the exact position of each object, live. Click one to go there. An object it has no name for is observed on its own for up to 60 generations, to tell if it is a still life, an oscillator, a spaceship, or still changing. Rarity comes from [Catagolue](https://catagolue.hatsya.com/census/b3s23/C1), which has recorded what random starts leave behind over 7 quadrillion times.
-- **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
+- **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge.
+- **Coordinates.** They read like a graph: x to the right, y upwards, (0, 0) where the axes cross.
+- **Census.** Point at the counter at the top to see which objects have emerged, live. Click it to keep the list open.
+- **Radar.** The exact position of every object on the board, the records, and a way to go there in one click.
+- **42 patterns.** Pick one, turn it, and drop it anywhere.
 - **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
 
+### The radar
+
+The button next to the counter opens a page of its own: the farthest, rarest, largest and fastest objects, then every kind, with the position of each object. Everything is live, even while the game runs.
+
 ![The radar: the farthest, rarest, largest and fastest objects, then every kind with the positions of its objects](docs/radar.png)
+
+Objects are recognised in any phase and orientation. One that has no name here is observed on its own for up to 60 generations, to tell if it is a still life, an oscillator, a spaceship, or still changing. Rarity comes from [Catagolue](https://catagolue.hatsya.com/census/b3s23/C1), which has recorded what random starts leave behind over 7 quadrillion times.
+
+### On the board
+
+| Patterns to place                                                             | A random world                                                                                                |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ![The gallery: still lifes, each with its picture and name](docs/gallery.png) | ![Dozens of small objects among larger groups that are still changing, after 250 generations](docs/world.png) |
+
+### On a phone
+
+![The board, the gallery and the radar on a phone](docs/phone.png)
+
+## Try this
+
+1. **Let order emerge.** Press Randomize, then play. The chaos calms down, and small stable objects are left. The counter at the top tells which.
+2. **Watch five cells go wild.** Place the R-pentomino, under Methuselahs. It takes 1,103 generations to settle.
+3. **Cause a collision.** Place a pulsar, then aim a glider at it.
+4. **See a pattern vanish.** Place Diehard on an empty board. After 130 generations, nothing is left.
+5. **Draw a shape the game has no name for.** Clear the board, draw the eight cells below, and open the radar. It finds an "Unnamed still life", which players call a long barge.
+
+```text
+· ■ · · ·
+■ · ■ · ·
+· ■ · ■ ·
+· · ■ · ■
+· · · ■ ·
+```
 
 ## Controls
 
@@ -122,7 +152,10 @@ Then open the address shown in the terminal. The game itself is static: GitHub P
 
 Plain HTML, CSS and JavaScript: no framework, no build step, no runtime dependency.
 
-Only live cells are stored, so empty space costs nothing, however large the board. To compute a generation, each live cell adds one to the count of its eight neighbours, and the counts then decide which cells live.
+Two choices keep the game fluid:
+
+- **Only live cells are stored,** so empty space costs nothing, however large the board. To compute a generation, they are sorted by column, then three neighbouring columns are gone through together to count neighbours.
+- **The browser does the painting.** Each cell is a single pixel of a small image, which the browser enlarges. The grid is a separate layer, only drawn again when the view moves.
 
 The logic is kept apart from the browser, which makes it easy to test:
 
