@@ -1,42 +1,77 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Game of Life</title>
-  <meta name="description" content="Conway's Game of Life in the browser.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3' fill='%23f97316'><path d='M1 0h1v1H1zM2 1h1v1H2zM0 2h3v1H0z'/></svg>">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <canvas id="board" aria-label="Cell grid: click or drag to draw"></canvas>
-  <header>
-    <h1>Life</h1>
-    <p><span>Gen <b id="generation">0</b></span><span>Pop <b id="population">0</b></span></p>
-  </header>
-  <div class="toolbar" role="toolbar" aria-label="Controls">
-    <button id="play" class="icon primary" type="button" aria-label="Play" title="Play / pause (Space)">
-      <svg class="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-      <svg class="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
-    </button>
-    <button id="step" class="icon" type="button" aria-label="Step" title="Step (S)">
-      <svg viewBox="0 0 24 24"><path d="M6 5v14l9-7zM16 5h2v14h-2z" fill="currentColor"/></svg>
-    </button>
-    <button id="random" class="icon" type="button" aria-label="Randomize" title="Randomize (R)">
-      <svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>
-    </button>
-    <button id="clear" class="icon" type="button" aria-label="Clear" title="Clear (C)">
-      <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-    </button>
-    <button id="move" class="icon" type="button" aria-label="Move mode" aria-pressed="false" title="Move mode (M)">
-      <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
-    </button>
-    <button id="fit" class="icon" type="button" aria-label="Fit to screen" title="Fit to screen (F)">
-      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
-    </button>
-    <select id="pattern" aria-label="Pattern"><option value="">Patterns</option></select>
-    <input id="speed" type="range" min="1" max="60" value="12" aria-label="Speed" title="Speed">
-  </div>
-  <script type="module" src="js/app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Game of Life</title>
+    <meta name="description" content="Conway's Game of Life on an endless board, in the browser." />
+    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <main>
+      <canvas id="board" role="img" aria-label="Board: click or drag to draw cells"></canvas>
+    </main>
+
+    <details id="census" class="panel">
+      <summary title="Show what lives here">
+        <h1>Life</h1>
+        <span>Gen <b id="generation">0</b></span>
+        <span>Pop <b id="population">0</b></span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <ul id="census-list" class="scroll"></ul>
+    </details>
+
+    <div class="toolbar panel" role="toolbar" aria-label="Controls">
+      <div class="group">
+        <button id="play" class="primary" type="button" aria-label="Play" title="Play or pause (Space)">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M8 5v14l11-7z" /></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="solid" d="M7 5h4v14H7zM13 5h4v14h-4z" />
+          </svg>
+        </button>
+        <button id="step" type="button" aria-label="Step" title="Next generation (S)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 5v14l9-7zM16 5h2v14h-2z" /></svg>
+        </button>
+        <button id="undo" type="button" aria-label="Undo" title="Undo (Z)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
+        </button>
+      </div>
+      <div class="group">
+        <button id="patterns" type="button" aria-label="Patterns" title="Patterns (P)" popovertarget="gallery">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+          </svg>
+        </button>
+        <button id="random" type="button" aria-label="Randomize" title="Randomize (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M17 4l3 3-3 3M17 14l3 3-3 3" />
+          </svg>
+        </button>
+        <button id="clear" type="button" aria-label="Clear" title="Clear (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg>
+        </button>
+      </div>
+      <div class="group">
+        <button id="move" type="button" aria-label="Move mode" aria-pressed="false" title="Move mode (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+          </svg>
+        </button>
+        <button id="fit" type="button" aria-label="Fit to screen" title="Fit to screen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+        </button>
+      </div>
+      <input id="speed" type="range" min="1" max="60" value="12" aria-label="Generations per second" title="Speed" />
+    </div>
+
+    <div id="gallery" class="panel scroll" popover role="dialog" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Patterns</h2>
+      <div id="gallery-list"></div>
+    </div>
+  </body>
 </html>

@@ -1,33 +1,85 @@
 # Game of Life
 
-Conway's Game of Life in the browser. Plain HTML and JavaScript, no build step, no dependencies.
+[![CI](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml/badge.svg)](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml)
+
+[Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) on an endless board, in the browser. Plain HTML, CSS and JavaScript: no framework, no build step, no runtime dependency.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img src="docs/screenshot-light.png" alt="A Gosper glider gun firing gliders, with a list of the objects found on the board">
+</picture>
+
+## Features
+
+- **Endless board.** Zoom out and follow gliders as far as they go: nothing wraps around or hits a wall.
+- **Census.** Open the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation.
+- **Pattern gallery.** Still lifes, oscillators, spaceships, guns and methuselahs, ready to run.
+- **Undo.** Take back a drawing, a clear, or rewind a whole run.
+- **Made for every screen.** Mouse, touch and keyboard, light and dark themes.
 
 ## Rules
 
-- A dead cell with exactly 3 live neighbours comes alive.
-- A live cell with 2 or 3 live neighbours survives.
-- Every other cell dies or stays dead.
+Every cell has eight neighbours. From one generation to the next:
 
-The plane is unbounded.
+- a dead cell with exactly three live neighbours comes to life;
+- a live cell with two or three live neighbours survives;
+- every other cell dies or stays dead.
 
 ## Controls
 
-| Action | Mouse / touch | Key |
-| --- | --- | --- |
-| Draw or erase | Click or drag | |
-| Move | Right or middle drag, two fingers, or move mode | M |
-| Zoom | Wheel or pinch | |
-| Play / pause | Toolbar | Space |
-| Step | Toolbar | S |
-| Randomize | Toolbar | R |
-| Clear | Toolbar | C |
-| Fit to screen | Toolbar | F |
+| Action          | Mouse                         | Touch       | Key     |
+| --------------- | ----------------------------- | ----------- | ------- |
+| Draw or erase   | Click or drag                 | Tap or drag |         |
+| Move around     | Right, middle or `Shift` drag | Two fingers |         |
+| Zoom            | Wheel                         | Pinch       |         |
+| Play or pause   |                               |             | `Space` |
+| Next generation |                               |             | `S`     |
+| Undo            |                               |             | `Z`     |
+| Patterns        |                               |             | `P`     |
+| Randomize       |                               |             | `R`     |
+| Clear           |                               |             | `C`     |
+| Move mode       |                               |             | `M`     |
+| Fit to screen   |                               |             | `F`     |
 
-The game pauses on its own when nothing changes any more.
+Everything with a key is also in the toolbar. In move mode, dragging moves the board instead of drawing. The game pauses by itself once nothing changes any more.
+
+## Getting started
+
+Requires [Node.js](https://nodejs.org) 22 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address shown in the terminal. The game itself is static: to deploy it, serve `index.html`, `favicon.svg` and `src/` from any web server.
 
 ## Development
 
-```bash
-npm run dev   # serves the folder; ES modules do not load from file://
-npm test
-```
+| Command          | Purpose                                                        |
+| ---------------- | -------------------------------------------------------------- |
+| `npm run dev`    | Serve the game, on the local network too, to try it on a phone |
+| `npm test`       | Run the unit tests                                             |
+| `npm run lint`   | Check code style and common mistakes                           |
+| `npm run format` | Fix what can be fixed automatically                            |
+
+The logic is kept apart from the browser, which makes it easy to test:
+
+| Module                               | Role                                                  |
+| ------------------------------------ | ----------------------------------------------------- |
+| [`life.js`](src/life.js)             | The rules, on a sparse set of live cells              |
+| [`simulation.js`](src/simulation.js) | The state of the game: world, trail, generation, undo |
+| [`patterns.js`](src/patterns.js)     | The pattern library, in the standard [RLE] format     |
+| [`rle.js`](src/rle.js)               | The RLE parser                                        |
+| [`census.js`](src/census.js)         | Finds and names the objects in a world                |
+| [`viewport.js`](src/viewport.js)     | Pan, zoom, and screen to world coordinates            |
+| [`line.js`](src/line.js)             | Joins the points of a fast stroke                     |
+| [`renderer.js`](src/renderer.js)     | Draws the board on a canvas                           |
+| [`gestures.js`](src/gestures.js)     | Turns pointer and wheel events into gestures          |
+| [`player.js`](src/player.js)         | Runs the simulation at the chosen speed               |
+| [`views.js`](src/views.js)           | Builds the gallery and the census list                |
+| [`main.js`](src/main.js)             | Connects everything to the page                       |
+
+To add a pattern, add a line to the library in `patterns.js`. Give it a `period` if it repeats: the tests then verify it, and the census recognises it.
+
+[RLE]: https://conwaylife.com/wiki/Run_Length_Encoded
