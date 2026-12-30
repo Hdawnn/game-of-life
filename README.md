@@ -41,12 +41,12 @@ Every cell has eight neighbours. From one generation to the next:
 | Patterns        |                               |             | `P`     |
 | Randomize       |                               |             | `R`     |
 | Clear           |                               |             | `C`     |
-| Move mode       |                               |             | `M`     |
+| Move or draw    |                               |             | `M`     |
 | Fit to screen   |                               |             | `F`     |
 
 Once picked, a pattern follows the pointer: click or tap where it should go. Until then, `R` turns it and `Escape` puts it away.
 
-Everything with a key also has a button. In move mode, dragging moves the board instead of drawing. The game pauses by itself once nothing changes any more.
+Everything with a key also has a button. In move mode, dragging moves the board instead of drawing, and the button turns into a pencil that takes you back. The game pauses by itself once nothing changes any more.
 
 ## Getting started
 
