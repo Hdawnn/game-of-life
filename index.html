@@ -74,7 +74,19 @@
     </div>
 
     <div id="gallery" class="panel scroll" popover role="dialog" aria-labelledby="gallery-title">
-      <h2 id="gallery-title">Patterns</h2>
+      <header>
+        <h2 id="gallery-title">Patterns</h2>
+        <button
+          id="close-gallery"
+          type="button"
+          aria-label="Close"
+          title="Close (Escape)"
+          popovertarget="gallery"
+          popovertargetaction="hide"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </header>
       <div id="gallery-list"></div>
     </div>
   </body>
