@@ -2,10 +2,11 @@
  * Conway's Game of Life on an unbounded plane.
  *
  * A world is a `Set` of live cells. Each cell is encoded as a single number, so moving a cell is one
- * addition. The encoding covers about a million cells in every direction from the origin.
+ * addition. The encoding covers 33 million cells in every direction from the origin, the most that
+ * keeps every cell an exact integer.
  */
 
-const SPAN = 2 ** 21;
+const SPAN = 2 ** 26;
 const HALF = SPAN / 2;
 
 export const key = (x, y) => (x + HALF) * SPAN + (y + HALF);

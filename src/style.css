@@ -6,6 +6,7 @@
   --line: rgb(255 255 255 / 0.24);
   --hover: rgb(255 255 255 / 0.12);
   --grid: rgb(255 255 255 / 0.1);
+  --axis: rgb(255 255 255 / 0.32);
   --cell: #fff;
 }
 
@@ -209,6 +210,32 @@ summary b {
 .dock svg {
   width: 16px;
   height: 16px;
+}
+
+/* Coordinates of the cell under the pointer. */
+
+.dock #position {
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  padding: 5px 4px 5px 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+#position b {
+  display: inline-block;
+  min-width: 5ch;
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 859px) {
+  .dock #position {
+    right: 0;
+    bottom: calc(100% + 8px);
+  }
 }
 
 #placement:not([hidden]) {
