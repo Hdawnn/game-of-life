@@ -1,38 +1,41 @@
-// Conway's Game of Life on a wrapping (toroidal) grid. Pure logic, no DOM.
+// Conway's Game of Life on an unbounded plane. Pure logic, no DOM.
+// A world is a Set of live cells, each encoded as a single number.
 
-export const createGrid = (width, height) => ({ width, height, cells: new Uint8Array(width * height) });
+const SPAN = 2 ** 21;
+const HALF = SPAN / 2;
 
-export const index = (grid, x, y) => ((y + grid.height) % grid.height) * grid.width + ((x + grid.width) % grid.width);
+export const key = (x, y) => (x + HALF) * SPAN + (y + HALF);
+export const coords = (k) => [Math.floor(k / SPAN) - HALF, (k % SPAN) - HALF];
 
-export function step(grid) {
-  const next = createGrid(grid.width, grid.height);
-  for (let y = 0; y < grid.height; y++) {
-    for (let x = 0; x < grid.width; x++) {
-      let n = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) if (dx || dy) n += grid.cells[index(grid, x + dx, y + dy)];
-      }
-      // Birth with 3 neighbours, survival with 2 or 3.
-      next.cells[index(grid, x, y)] = n === 3 || (n === 2 && grid.cells[index(grid, x, y)]) ? 1 : 0;
-    }
+const NEIGHBOURS = [-SPAN - 1, -SPAN, -SPAN + 1, -1, 1, SPAN - 1, SPAN, SPAN + 1];
+
+export function step(world) {
+  const counts = new Map();
+  for (const cell of world) {
+    for (const offset of NEIGHBOURS) counts.set(cell + offset, (counts.get(cell + offset) ?? 0) + 1);
   }
+  // Birth with 3 neighbours, survival with 2 or 3.
+  const next = new Set();
+  for (const [cell, n] of counts) if (n === 3 || (n === 2 && world.has(cell))) next.add(cell);
   return next;
 }
 
-export const sameCells = (a, b) => a.cells.every((c, i) => c === b.cells[i]);
+export const sameCells = (a, b) => a.size === b.size && [...a].every((cell) => b.has(cell));
 
-export const population = (grid) => grid.cells.reduce((sum, c) => sum + c, 0);
-
-export function randomize(grid, density = 0.25, random = Math.random) {
-  grid.cells.forEach((_, i) => (grid.cells[i] = random() < density ? 1 : 0));
-  return grid;
+// A random soup filling the rectangle [left, left + width) x [top, top + height).
+export function randomWorld(left, top, width, height, density = 0.25, random = Math.random) {
+  const world = new Set();
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) if (random() < density) world.add(key(x, y));
+  }
+  return world;
 }
 
-// Clears the grid and places a pattern (rows of "." and "O") at its centre.
-export function stamp(grid, rows) {
-  grid.cells.fill(0);
-  const left = Math.floor((grid.width - Math.max(...rows.map((r) => r.length))) / 2);
-  const top = Math.floor((grid.height - rows.length) / 2);
-  rows.forEach((row, y) => [...row].forEach((c, x) => c === 'O' && (grid.cells[index(grid, left + x, top + y)] = 1)));
-  return grid;
+// A pattern (rows of "." and "O") centred on the origin.
+export function fromPattern(rows) {
+  const world = new Set();
+  const left = -Math.floor(Math.max(...rows.map((r) => r.length)) / 2);
+  const top = -Math.floor(rows.length / 2);
+  rows.forEach((row, y) => [...row].forEach((c, x) => c === 'O' && world.add(key(left + x, top + y))));
+  return world;
 }

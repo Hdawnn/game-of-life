@@ -2,26 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Game of Life</title>
   <meta name="description" content="Conway's Game of Life in the browser.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3' fill='%23f97316'><path d='M1 0h1v1H1zM2 1h1v1H2zM0 2h3v1H0z'/></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Game of Life</h1>
-    <canvas id="board" aria-label="Cell grid: click or drag to draw"></canvas>
-    <div class="controls">
-      <button id="play" type="button">Play</button>
-      <button id="step" type="button">Step</button>
-      <button id="random" type="button">Random</button>
-      <button id="clear" type="button">Clear</button>
-      <label>Pattern <select id="pattern"><option value="">Choose…</option></select></label>
-      <label>Speed <input id="speed" type="range" min="1" max="30" value="10"></label>
-    </div>
-    <p>Generation <b id="generation">0</b> · Population <b id="population">0</b></p>
-  </main>
+  <canvas id="board" aria-label="Cell grid: click or drag to draw"></canvas>
+  <header>
+    <h1>Life</h1>
+    <p><span>Gen <b id="generation">0</b></span><span>Pop <b id="population">0</b></span></p>
+  </header>
+  <div class="toolbar" role="toolbar" aria-label="Controls">
+    <button id="play" class="icon primary" type="button" aria-label="Play" title="Play / pause (Space)">
+      <svg class="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <svg class="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+    </button>
+    <button id="step" class="icon" type="button" aria-label="Step" title="Step (S)">
+      <svg viewBox="0 0 24 24"><path d="M6 5v14l9-7zM16 5h2v14h-2z" fill="currentColor"/></svg>
+    </button>
+    <button id="random" class="icon" type="button" aria-label="Randomize" title="Randomize (R)">
+      <svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>
+    </button>
+    <button id="clear" class="icon" type="button" aria-label="Clear" title="Clear (C)">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+    </button>
+    <button id="move" class="icon" type="button" aria-label="Move mode" aria-pressed="false" title="Move mode (M)">
+      <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+    </button>
+    <button id="fit" class="icon" type="button" aria-label="Fit to screen" title="Fit to screen (F)">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    </button>
+    <select id="pattern" aria-label="Pattern"><option value="">Patterns</option></select>
+    <input id="speed" type="range" min="1" max="60" value="12" aria-label="Speed" title="Speed">
+  </div>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
