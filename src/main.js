@@ -10,7 +10,7 @@ import { Pencil, Stamp } from './tools.js';
 import { Viewport } from './viewport.js';
 import { renderCensus, renderGallery } from './views.js';
 
-/** Largest side of a random world, so that it still runs at full speed. */
+/** Largest side of a random world, in cells, so that it still runs at full speed. */
 const MAX_RANDOM_SIZE = 200;
 const CENSUS_INTERVAL = 250;
 
@@ -148,7 +148,10 @@ const actions = {
     simulation.undo();
     refresh();
   },
-  random: () => load(randomWorld(viewport.visibleArea(MAX_RANDOM_SIZE))),
+  random() {
+    viewport.moveCloser(MAX_RANDOM_SIZE);
+    load(randomWorld(viewport.visibleArea()));
+  },
   clear: () => load(new Set()),
   move: () => setMoveMode(!isMoveMode()),
   fit,
