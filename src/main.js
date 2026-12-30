@@ -1,10 +1,11 @@
 import { takeCensus } from './census.js';
 import { listenToGestures } from './gestures.js';
-import { boundsOf, key, randomWorld } from './life.js';
-import { line } from './line.js';
+import { boundsOf, randomWorld } from './life.js';
+import { PATTERNS } from './patterns.js';
 import { Player } from './player.js';
 import { Renderer } from './renderer.js';
 import { Simulation } from './simulation.js';
+import { Pencil, Stamp } from './tools.js';
 import { Viewport } from './viewport.js';
 import { renderCensus, renderGallery } from './views.js';
 
@@ -19,6 +20,8 @@ const simulation = new Simulation();
 const viewport = new Viewport();
 const renderer = new Renderer(board);
 const player = new Player(tick, $('speed').valueAsNumber);
+const pencil = new Pencil(simulation, viewport);
+let stamp = null; // the pattern being placed, if any
 
 // Display
 
@@ -36,7 +39,7 @@ function coalesce(callback, schedule) {
 }
 
 const requestRender = coalesce(() => {
-  renderer.render(simulation, viewport);
+  renderer.render(simulation, viewport, stamp?.preview);
   $('generation').textContent = simulation.generation.toLocaleString('en');
   $('population').textContent = simulation.world.size.toLocaleString('en');
   $('undo').disabled = !simulation.canUndo;
@@ -91,7 +94,36 @@ function fit() {
   refresh();
 }
 
-// Toolbar
+// Tools
+
+const isMoveMode = () => board.classList.contains('moving');
+
+function setMoveMode(on) {
+  board.classList.toggle('moving', on);
+  $('move').ariaPressed = on;
+}
+
+function startPlacing({ name, cells }) {
+  setMoveMode(false);
+  viewport.makeRoomFor(boundsOf(cells));
+  stamp = new Stamp(simulation, viewport, cells);
+  $('placement-name').textContent = name;
+  $('placement').hidden = false;
+  refresh();
+}
+
+function stopPlacing() {
+  stamp = null;
+  $('placement').hidden = true;
+  refresh();
+}
+
+function place() {
+  stamp.release();
+  stopPlacing();
+}
+
+// Controls
 
 const actions = {
   play: () => (player.running ? pause() : play()),
@@ -107,11 +139,14 @@ const actions = {
   },
   random: () => load(randomWorld(viewport.visibleArea(MAX_RANDOM_SIZE))),
   clear: () => load(new Set()),
-  move() {
-    const on = board.classList.toggle('moving');
-    $('move').ariaPressed = on;
-  },
+  move: () => setMoveMode(!isMoveMode()),
   fit,
+  rotate() {
+    stamp.rotate();
+    refresh();
+  },
+  place,
+  cancel: stopPlacing,
 };
 
 for (const [id, action] of Object.entries(actions)) $(id).addEventListener('click', action);
@@ -121,37 +156,39 @@ $('speed').addEventListener('input', (event) => {
 });
 
 renderGallery($('gallery-list'), (pattern) => {
+  const withKeyboard = $('gallery').contains(document.activeElement);
   $('gallery').hidePopover();
-  load(pattern.cells);
-  fit();
+  startPlacing(pattern);
+  if (withKeyboard) $('place').focus();
 });
 
 $('census').addEventListener('toggle', (event) => {
   if (event.target.open) showCensus();
 });
 
-// Drawing and moving around
-
-let stroke = null;
-
-function draw(x, y) {
-  const cell = viewport.cellAt(x, y);
-  const cells = line(stroke.from ?? cell, cell).map(([cx, cy]) => key(cx, cy));
-  simulation.paint(cells, stroke.alive);
-  stroke.from = cell;
-  refresh();
-}
+// Board
 
 listenToGestures(board, {
-  isMoveMode: () => board.classList.contains('moving'),
-  strokeStart(x, y) {
-    simulation.checkpoint();
-    stroke = { alive: !simulation.world.has(key(...viewport.cellAt(x, y))), from: null };
-    draw(x, y);
+  isMoveMode,
+  hover(x, y) {
+    if (!stamp) return;
+    stamp.drag(x, y);
+    refresh();
   },
-  strokeMove: draw,
-  strokeCancel() {
-    simulation.undo();
+  press(x, y) {
+    (stamp ?? pencil).press(x, y);
+    refresh();
+  },
+  drag(x, y) {
+    (stamp ?? pencil).drag(x, y);
+    refresh();
+  },
+  release() {
+    if (stamp) place();
+    else pencil.release();
+  },
+  cancel() {
+    (stamp ?? pencil).cancel();
     refresh();
   },
   pan(dx, dy) {
@@ -176,17 +213,22 @@ const SHORTCUTS = {
   m: 'move',
   f: 'fit',
 };
+const PLACING_SHORTCUTS = { r: 'rotate', escape: 'cancel' };
 const REPEATABLE = new Set(['step', 'undo']);
 
 document.addEventListener('keydown', (event) => {
+  // The gallery has its own controls, Escape included.
+  const galleryIsOpen = $('gallery').matches(':popover-open');
   const pressed = event.key.toLowerCase();
-  const id = SHORTCUTS[pressed];
+  if (galleryIsOpen && pressed !== 'p') return;
+
+  // Space must keep activating the focused button.
+  if (pressed === ' ' && event.target.closest('button, summary')) return;
+
+  const id = (stamp && PLACING_SHORTCUTS[pressed]) ?? SHORTCUTS[pressed];
   const withModifier = event.ctrlKey || event.metaKey || event.altKey;
   const isUndo = pressed === 'z' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
   if (!id || (withModifier && !isUndo)) return;
-  // Space must keep activating the focused button, and the gallery has its own controls.
-  if (pressed === ' ' && event.target.closest('button, summary')) return;
-  if ($('gallery').matches(':popover-open') && id !== 'patterns') return;
   event.preventDefault();
   if (!event.repeat || REPEATABLE.has(id)) $(id).click();
 });
@@ -201,4 +243,5 @@ document.addEventListener('mousedown', (event) => {
 new ResizeObserver(resize).observe(board);
 
 resize();
-simulation.world = randomWorld(viewport.visibleArea(MAX_RANDOM_SIZE));
+simulation.world = new Set(PATTERNS.find(({ name }) => name === 'Gosper glider gun').cells);
+fit();

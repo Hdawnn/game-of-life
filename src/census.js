@@ -1,4 +1,4 @@
-import { coords, key, offsets, step } from './life.js';
+import { coords, key, offsets, rotate, step } from './life.js';
 import { PATTERNS } from './patterns.js';
 
 /**
@@ -33,14 +33,13 @@ function signature(cells) {
   return sorted.map((cell) => cell - sorted[0]).join();
 }
 
+const mirror = (cells) => new Set([...cells].map(coords).map(([x, y]) => key(-x, y)));
+
 function orientations(cells) {
-  const points = [...cells].map(coords);
-  const mirrored = points.map(([x, y]) => [-x, y]);
-  return [points, mirrored].flatMap((shape) =>
-    [([x, y]) => key(x, y), ([x, y]) => key(-y, x), ([x, y]) => key(-x, -y), ([x, y]) => key(y, -x)].map(
-      (rotate) => shape.map(rotate),
-    ),
-  );
+  const quarter = rotate(cells);
+  const half = rotate(quarter);
+  const turned = [cells, quarter, half, rotate(half)];
+  return [...turned, ...turned.map(mirror)];
 }
 
 const KNOWN = new Map();
