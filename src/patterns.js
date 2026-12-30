@@ -30,6 +30,11 @@ const LIBRARY = {
     { name: 'Lightweight', period: 4, rle: 'bo2bo$o$o3bo$4o!' },
     { name: 'Middleweight', period: 4, rle: '3bo$bo3bo$o$o4bo$5o!' },
     { name: 'Heavyweight', period: 4, rle: '3b2o$bo4bo$o$o5bo$6o!' },
+    {
+      name: 'Copperhead',
+      period: 10,
+      rle: 'b2o2b2o$3b2o$3b2o$obo2bobo$o6bo2$o6bo$b2o2b2o$2b4o2$3b2o$3b2o!',
+    },
   ],
   Guns: [
     {
