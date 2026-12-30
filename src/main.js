@@ -199,7 +199,6 @@ document.addEventListener('mousedown', (event) => {
 // Start
 
 new ResizeObserver(resize).observe(board);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
 
 resize();
 simulation.world = randomWorld(viewport.visibleArea(MAX_RANDOM_SIZE));
