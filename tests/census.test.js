@@ -47,6 +47,23 @@ test('objects are counted, most common first', () => {
   });
 });
 
+test('the pieces of a pattern are only counted together', () => {
+  // Six generations on, the Copperhead is in three pieces, and the last one is a block.
+  const copperhead = run(pattern('Copperhead').cells, 6);
+  const block = translate(pattern('Block').cells, 40, 0);
+  assert.deepEqual(summary(new Set([...copperhead, ...block])), {
+    found: [
+      ['Block', 1],
+      ['Copperhead', 1],
+    ],
+    unknown: 0,
+  });
+
+  const [first, second, third] = findObjects(copperhead).sort((a, b) => b.length - a.length);
+  assert.deepEqual(summary(new Set([...first, ...second])), { found: [], unknown: 2 });
+  assert.deepEqual(summary(new Set([...first, ...third])), { found: [['Block', 1]], unknown: 1 });
+});
+
 test('the ash of the R-pentomino is fully identified', () => {
   // https://conwaylife.com/wiki/R-pentomino
   assert.deepEqual(summary(run(pattern('R-pentomino').cells, 1103)), {
