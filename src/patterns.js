@@ -13,6 +13,7 @@ const LIBRARY = {
     { name: 'Tub', period: 1, rle: 'bo$obo$bo!' },
     { name: 'Ship', period: 1, rle: '2o$obo$b2o!' },
     { name: 'Pond', period: 1, rle: 'b2o$o2bo$o2bo$b2o!' },
+    { name: 'Eater', period: 1, rle: '2o$obo$2bo$2b2o!' },
   ],
   Oscillators: [
     { name: 'Blinker', period: 2, rle: '3o!' },
