@@ -1,9 +1,0 @@
-:root { color-scheme: light dark; --bg: #f5f4f0; --panel: #fff; --text: #181612; --line: #ddd9d0; --cell: #c2410c; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0d0d0e; --panel: #17171a; --text: #f2f1ee; --line: #2c2c31; --cell: #fb923c; } }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 780px; margin: 0 auto; padding: 24px 16px; text-align: center; }
-canvas { width: 100%; height: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; touch-action: none; cursor: crosshair; }
-.controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; }
-button, select { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); cursor: pointer; }
-#play { background: var(--cell); border-color: var(--cell); color: #fff; min-width: 90px; }
-input[type=range] { vertical-align: middle; accent-color: var(--cell); }
