@@ -35,6 +35,36 @@ test('a cell lives or dies according to its number of neighbours', () => {
   }
 });
 
+test('random worlds follow the rules, near the origin and far apart', () => {
+  let seed = 1;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (const density of [0.1, 0.3, 0.5, 0.9]) {
+    const areas = [
+      { left: -20, top: -20, width: 40, height: 40 },
+      { left: 21, top: -500_000, width: 9, height: 9 },
+      { left: 30_000_000, top: 30_000_000, width: 9, height: 9 },
+    ];
+    const world = new Set(areas.flatMap((area) => [...randomWorld(area, density, random)]));
+    const expected = new Set();
+    for (const { left, top, width, height } of areas) {
+      for (let x = left - 1; x <= left + width; x++) {
+        for (let y = top - 1; y <= top + height; y++) {
+          let neighbours = 0;
+          for (const dx of [-1, 0, 1]) {
+            for (const dy of [-1, 0, 1]) if ((dx || dy) && world.has(key(x + dx, y + dy))) neighbours++;
+          }
+          if (neighbours === 3 || (neighbours === 2 && world.has(key(x, y)))) expected.add(key(x, y));
+        }
+      }
+    }
+    assert.ok(sameCells(step(world), expected));
+  }
+  assert.equal(step(new Set()).size, 0);
+});
+
 test('a blinker turns, then turns back', () => {
   const blinker = worldOf([-1, 0], [0, 0], [1, 0]);
   assert.ok(sameCells(step(blinker), worldOf([0, -1], [0, 0], [0, 1])));

@@ -63,9 +63,17 @@ test('editing never alters the world that was loaded', () => {
 test('dead cells leave a trail that fades away', () => {
   const simulation = start(worldOf([0, 0], [1, 0], [10, 0], [11, 0], [12, 0]));
   simulation.advance();
-  assert.equal(simulation.trail.get(key(0, 0)), 0);
+  const age = () => simulation.trail.findIndex((dead) => dead.includes(key(0, 0)));
+  assert.equal(age(), 0);
   for (let i = 1; i < TRAIL_LENGTH; i++) simulation.advance();
-  assert.equal(simulation.trail.get(key(0, 0)), TRAIL_LENGTH - 1);
+  assert.equal(age(), TRAIL_LENGTH - 1);
   simulation.advance();
-  assert.equal(simulation.trail.has(key(0, 0)), false);
+  assert.equal(age(), -1);
+});
+
+test('painting over a dead cell removes its trail', () => {
+  const simulation = start(worldOf([0, 0], [1, 0]));
+  simulation.advance();
+  simulation.paint([key(0, 0)], false);
+  assert.deepEqual(simulation.trail, [[key(1, 0)]]);
 });
