@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="48" viewBox="0 0 148 48">
+  <title>Play</title>
+  <rect width="148" height="48" rx="14" fill="#ea580c" />
+  <path d="M38 15v18l14-9z" fill="#fff" />
+  <text x="64" y="31" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700">Play</text>
+</svg>
