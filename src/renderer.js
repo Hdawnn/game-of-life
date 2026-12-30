@@ -8,7 +8,7 @@ const MIN_ZOOM_FOR_TRAIL = 1;
 const MIN_ZOOM_FOR_GAPS = 5;
 const MIN_ZOOM_FOR_GRID = 8;
 
-/** Frames around located objects, in CSS pixels: visible even when the objects are tiny. */
+/** Space between an object and its frame, in CSS pixels: from afar, the frame is what shows. */
 const MIN_MARK_MARGIN = 5;
 
 /** Numbered lines and their labels, in CSS pixels. */
@@ -28,14 +28,14 @@ export class Renderer {
   }
 
   /**
-   * `preview` holds cells that are not in the world yet, drawn as translucent. `marks` holds
-   * rectangles to frame.
+   * `preview` holds cells that are not in the world yet, drawn as translucent. `mark` is the
+   * rectangle to frame, if any.
    */
-  render({ world, trail }, viewport, { preview = [], marks = [] }) {
+  render({ world, trail }, viewport, { preview = [], mark }) {
     const frame = this.#startFrame(viewport);
     this.#drawLines(frame);
     this.#drawCells(frame, { world, trail, preview });
-    this.#drawMarks(frame, marks);
+    if (mark) this.#drawMark(frame, mark);
     this.#drawLabels(frame);
   }
 
@@ -113,15 +113,13 @@ export class Renderer {
     context.globalAlpha = 1;
   }
 
-  #drawMarks({ scale, zoom, color, screenX, screenY }, marks) {
+  #drawMark({ scale, zoom, color, screenX, screenY }, { left, top, width, height }) {
     const context = this.#context;
     const margin = Math.round(Math.max(MIN_MARK_MARGIN, zoom / 2) * scale);
+    const [x, y] = [screenX(left) - margin, screenY(top) - margin];
     context.strokeStyle = color('mark');
     context.lineWidth = Math.max(1, Math.round(scale));
-    for (const { left, top, width, height } of marks) {
-      const [x, y] = [screenX(left) - margin, screenY(top) - margin];
-      context.strokeRect(x, y, screenX(left + width) + margin - x, screenY(top + height) + margin - y);
-    }
+    context.strokeRect(x, y, screenX(left + width) + margin - x, screenY(top + height) + margin - y);
   }
 
   /** Numbers the lines along the top and left edges. */
