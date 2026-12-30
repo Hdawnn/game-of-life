@@ -7,7 +7,10 @@ import { pattern, run, worldOf } from './helpers.js';
 
 const summary = (world) => {
   const { found, unknown } = takeCensus(world);
-  return { found: found.map((entry) => [entry.pattern.name, entry.count]), unknown };
+  return {
+    found: found.map(({ pattern, objects }) => [pattern.name, objects.length]),
+    unknown: unknown.length,
+  };
 };
 
 test('an empty world holds nothing', () => {

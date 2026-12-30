@@ -19,9 +19,12 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 - **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge. Zoom out to see thousands of cells at once.
 - **Coordinates.** Numbered lines adapt to the zoom, and the cell under the pointer shows its position. They read like a graph: x to the right, y upwards, (0, 0) where the axes cross.
 - **Census.** Point at the counter at the top to see which known objects have emerged, live: blocks, blinkers, gliders and more, in any phase or orientation. Click it to keep the list open.
+- **Radar.** A page of its own, next to the counter. It shows the farthest, rarest, largest and fastest objects on the whole board, then every kind with the exact position of each object, live. Click one to go there. Rarity comes from [Catagolue](https://catagolue.hatsya.com/census/b3s23/C1), which has recorded what random starts leave behind over 7 quadrillion times.
 - **Pattern gallery.** Pick a still life, oscillator, spaceship, gun or methuselah, turn it, and drop it anywhere on the board: aim a glider at a pulsar and see what happens.
 - **Undo.** Take back a drawing, a pattern, a clear, or rewind a whole run.
 - **Made for every screen.** Computer, tablet or phone, with mouse, touch or keyboard.
+
+![The radar: the farthest, rarest, largest and fastest objects, then every kind with the positions of its objects](docs/radar.png)
 
 ## Controls
 
@@ -38,6 +41,7 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 | Clear           |                               |             | `C`     |
 | Move or draw    |                               |             | `M`     |
 | Fit to screen   |                               |             | `F`     |
+| Radar or board  |                               |             | `L`     |
 
 Once picked, a pattern follows the pointer: click or tap where it should go. Until then, `R` turns it and `Escape` puts it away.
 
@@ -129,6 +133,7 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`patterns.js`](src/patterns.js)       | The pattern library, in the standard [RLE] format     |
 | [`rle.js`](src/rle.js)                 | The RLE parser                                        |
 | [`census.js`](src/census.js)           | Finds and names the objects in a world                |
+| [`radar.js`](src/radar.js)             | Locates every object, and finds the records           |
 | [`viewport.js`](src/viewport.js)       | Pan, zoom, and screen to world coordinates            |
 | [`coordinates.js`](src/coordinates.js) | The coordinates shown to the player                   |
 | [`tools.js`](src/tools.js)             | Draws cells and places patterns                       |
@@ -136,10 +141,10 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`renderer.js`](src/renderer.js)       | Draws the board on a canvas                           |
 | [`gestures.js`](src/gestures.js)       | Turns pointer and wheel events into gestures          |
 | [`player.js`](src/player.js)           | Runs the simulation at the chosen speed               |
-| [`views.js`](src/views.js)             | Builds the gallery and the census list                |
+| [`views.js`](src/views.js)             | Builds the gallery, the census and the radar          |
 | [`main.js`](src/main.js)               | Connects everything to the page                       |
 
-To add a pattern, add a line to the library in `patterns.js`. Give it a `period` if it repeats: the tests then verify it, and the census recognises it.
+To add a pattern, add a line to the library in `patterns.js`. Give it a `period` if it repeats: the tests then verify it, and the census recognises it. `oneIn` tells the radar how rare it is.
 
 ## License
 
