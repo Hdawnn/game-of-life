@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { findObjects, takeCensus } from '../src/census.js';
+import { coords, key } from '../src/life.js';
+import { PATTERNS } from '../src/patterns.js';
+import { move, pattern, run, worldOf } from './helpers.js';
+
+const summary = (world) => {
+  const { found, unknown } = takeCensus(world);
+  return { found: found.map((entry) => [entry.pattern.name, entry.count]), unknown };
+};
+
+test('an empty world holds nothing', () => {
+  assert.deepEqual(summary(new Set()), { found: [], unknown: 0 });
+});
+
+test('cells sharing a neighbour form one object', () => {
+  assert.equal(findObjects(worldOf([0, 0], [2, 2])).length, 1);
+  assert.equal(findObjects(worldOf([0, 0], [3, 0])).length, 2);
+});
+
+for (const { name, period, cells } of PATTERNS.filter((candidate) => candidate.period)) {
+  test(`${name} is recognised in every phase, mirrored and turned`, () => {
+    for (let i = 0; i < period; i++) {
+      const phase = run(cells, i);
+      const turned = new Set([...phase].map(coords).map(([x, y]) => key(y + 500, x - 300)));
+      for (const world of [phase, turned])
+        assert.deepEqual(summary(world), { found: [[name, 1]], unknown: 0 });
+    }
+  });
+}
+
+test('objects are counted, most common first', () => {
+  const block = pattern('Block').cells;
+  const world = new Set([
+    ...pattern('Glider').cells,
+    ...move(block, 20, 0),
+    ...move(block, 40, 0),
+    ...worldOf([60, 0]),
+  ]);
+  assert.deepEqual(summary(world), {
+    found: [
+      ['Block', 2],
+      ['Glider', 1],
+    ],
+    unknown: 1,
+  });
+});
+
+test('the ash of the R-pentomino is fully identified', () => {
+  // https://conwaylife.com/wiki/R-pentomino
+  assert.deepEqual(summary(run(pattern('R-pentomino').cells, 1103)), {
+    found: [
+      ['Block', 8],
+      ['Glider', 6],
+      ['Beehive', 4],
+      ['Blinker', 4],
+      ['Loaf', 1],
+      ['Boat', 1],
+      ['Ship', 1],
+    ],
+    unknown: 0,
+  });
+});
