@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-labelledby="title">
+  <title id="title">Five generations of a glider, numbered 0 to 4: the last has the same shape as the first, one cell further right and down</title>
+  <style>
+    .grid { fill: none; stroke: #333; }
+    .cell { fill: #fff; }
+    text { fill: #a3a3a3; font: 13px system-ui, sans-serif; text-anchor: middle; }
+  </style>
+  <rect width="640" height="160"/>
+  <path class="grid" d="M24 24v96M24 24h96M40 24v96M24 40h96M56 24v96M24 56h96M72 24v96M24 72h96M88 24v96M24 88h96M104 24v96M24 104h96M120 24v96M24 120h96"/>
+  <path class="cell" d="M57 41h14v14h-14zM73 57h14v14h-14zM41 73h14v14h-14zM57 73h14v14h-14zM73 73h14v14h-14z"/>
+  <text x="72" y="142">0</text>
+  <path class="grid" d="M148 24v96M148 24h96M164 24v96M148 40h96M180 24v96M148 56h96M196 24v96M148 72h96M212 24v96M148 88h96M228 24v96M148 104h96M244 24v96M148 120h96"/>
+  <path class="cell" d="M165 57h14v14h-14zM197 57h14v14h-14zM181 73h14v14h-14zM197 73h14v14h-14zM181 89h14v14h-14z"/>
+  <text x="196" y="142">1</text>
+  <path class="grid" d="M272 24v96M272 24h96M288 24v96M272 40h96M304 24v96M272 56h96M320 24v96M272 72h96M336 24v96M272 88h96M352 24v96M272 104h96M368 24v96M272 120h96"/>
+  <path class="cell" d="M289 73h14v14h-14zM321 73h14v14h-14zM305 89h14v14h-14zM321 57h14v14h-14zM321 89h14v14h-14z"/>
+  <text x="320" y="142">2</text>
+  <path class="grid" d="M396 24v96M396 24h96M412 24v96M396 40h96M428 24v96M396 56h96M444 24v96M396 72h96M460 24v96M396 88h96M476 24v96M396 104h96M492 24v96M396 120h96"/>
+  <path class="cell" d="M429 57h14v14h-14zM429 89h14v14h-14zM445 89h14v14h-14zM461 73h14v14h-14zM445 73h14v14h-14z"/>
+  <text x="444" y="142">3</text>
+  <path class="grid" d="M520 24v96M520 24h96M536 24v96M520 40h96M552 24v96M520 56h96M568 24v96M520 72h96M584 24v96M520 88h96M600 24v96M520 104h96M616 24v96M520 120h96"/>
+  <path class="cell" d="M569 57h14v14h-14zM569 89h14v14h-14zM553 89h14v14h-14zM585 73h14v14h-14zM585 89h14v14h-14z"/>
+  <text x="568" y="142">4</text>
+</svg>
