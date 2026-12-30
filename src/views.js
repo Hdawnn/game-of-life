@@ -57,12 +57,26 @@ export function renderGallery(container, onPick) {
 
 const blank = () => element('span', { className: 'thumbnail' });
 
-export function renderCensus(container, { found, unknown }) {
-  const row = (icon, name, count) => element('li', {}, icon, name, element('b', { textContent: count }));
-  const rows = found.map(({ pattern, objects }) =>
-    row(thumbnail(pattern.cells, 4), pattern.name, objects.length),
-  );
-  if (unknown.length) rows.push(row(blank(), 'Unidentified', unknown.length));
+/** An icon for a kind: its pattern or, without one, an example. What is changing has no shape. */
+function kindIcon({ pattern, behaviour, objects }) {
+  if (pattern) return thumbnail(pattern.cells, 4);
+  return behaviour ? thumbnail(objects[0].cells, 4) : blank();
+}
+
+/** Lists the kinds of objects, the most numerous first and those without a name last. */
+export function renderCensus(container, kinds) {
+  const weight = ({ pattern, objects }) => (pattern ? objects.length : 0);
+  const rows = kinds
+    .toSorted((a, b) => weight(b) - weight(a))
+    .map((kind) =>
+      element(
+        'li',
+        {},
+        kindIcon(kind),
+        kind.name,
+        element('b', { textContent: formatCoordinate(kind.objects.length) }),
+      ),
+    );
   if (!rows.length) rows.push(element('li', { textContent: 'No life yet' }));
   container.replaceChildren(...rows);
 }
@@ -86,8 +100,8 @@ function position({ centre }) {
 }
 
 /** Shows the records, then each kind of object, with the objects of the open one. */
-export function renderRadar({ records, kinds }, survey, openKind, { onOpen, onGoTo }) {
-  updateChildren(records, findRecords(survey), button('record'), (card, { title, object, fact }) => {
+export function renderRadar({ records, kinds }, found, openKind, { onOpen, onGoTo }) {
+  updateChildren(records, findRecords(found), button('record'), (card, { title, object, fact }) => {
     Object.assign(card, { disabled: !object, onclick: () => onGoTo(object) });
     const heading = element('span', { className: 'muted', textContent: title });
     if (!object) {
@@ -100,19 +114,21 @@ export function renderRadar({ records, kinds }, survey, openKind, { onOpen, onGo
   });
 
   const createKind = () => element('li', {}, button('kind')(), element('div', { className: 'places' }));
-  updateChildren(kinds, survey, createKind, (row, { name, pattern, objects }) => {
+  updateChildren(kinds, found, createKind, (row, kind) => {
+    const { name, pattern, objects } = kind;
     const [header, places] = row.children;
     const isOpen = name === openKind;
     Object.assign(header, { ariaExpanded: isOpen, onclick: () => onOpen(isOpen ? null : name) });
     header.replaceChildren(
-      pattern ? thumbnail(pattern.cells, 4) : blank(),
+      kindIcon(kind),
       name,
       element('span', { className: 'muted', textContent: pattern ? describeRarity(pattern) : '' }),
       element('b', { textContent: formatCoordinate(objects.length) }),
     );
     updateChildren(places, isOpen ? objects : [], button('place'), (place, object) => {
       place.onclick = () => onGoTo(object);
-      place.replaceChildren(position(object));
+      // Without a name, only its shape tells an object from the next.
+      place.replaceChildren(...(pattern ? [] : [thumbnail(object.cells, 4)]), position(object));
     });
   });
 }

@@ -1,4 +1,4 @@
-import { coords, key, offsets, rotate, step } from './life.js';
+import { coords, key, offsets, rotate, sameCells, step } from './life.js';
 import { PATTERNS } from './patterns.js';
 
 /**
@@ -8,12 +8,14 @@ import { PATTERNS } from './patterns.js';
  * object. Each object is then looked up by shape among every phase and orientation of the periodic
  * patterns in the library. Some patterns, like the Copperhead, come apart into several objects in
  * some phases: they are looked up by their largest piece, and the others must be in place.
+ * Conversely, known patterns that sit side by side without any effect on each other are separated.
  */
 
+const TOUCHING = offsets(1);
 const REACH = offsets(2);
 
 /** Splits a world into groups of cells that do not touch each other's neighbourhood. */
-export function findObjects(world) {
+export function findObjects(world, reach = REACH) {
   const objects = [];
   const pending = new Set(world);
   for (const first of pending) {
@@ -21,7 +23,7 @@ export function findObjects(world) {
     const cells = [first];
     // `cells` grows while it is being walked, until the whole object has been visited.
     for (const cell of cells) {
-      for (const offset of REACH) if (pending.delete(cell + offset)) cells.push(cell + offset);
+      for (const offset of reach) if (pending.delete(cell + offset)) cells.push(cell + offset);
     }
     objects.push(cells);
   }
@@ -29,7 +31,7 @@ export function findObjects(world) {
 }
 
 /** Separates where an object is from its shape: moving it adds the same number to all its cells. */
-function describe(cells) {
+export function describe(cells) {
   const sorted = [...cells].sort((a, b) => a - b);
   const [origin] = sorted;
   return { origin, size: sorted.length, shape: sorted.map((cell) => cell - origin).join() };
@@ -61,14 +63,27 @@ for (const pattern of PATTERNS) {
   }
 }
 
+/** Splits a group into the known patterns it is made of, if they leave each other alone. */
+function separate(cells) {
+  const pieces = [];
+  for (const piece of findObjects(cells, TOUCHING)) {
+    const known =
+      piece.length <= largest && KNOWN.get(describe(piece).shape)?.find(({ rest }) => !rest.length);
+    if (!known) return null;
+    pieces.push({ pattern: known.pattern, cells: piece });
+  }
+  const apart = new Set(pieces.flatMap((piece) => [...step(new Set(piece.cells))]));
+  return sameCells(step(new Set(cells)), apart) ? pieces : null;
+}
+
 /** Lists the objects in a world: the known ones by pattern, most common first, then the others. */
 export function takeCensus(world) {
   const objects = new Map(PATTERNS.map((pattern) => [pattern, []]));
   const pieces = new Map();
-  const unknown = [];
+  const others = [];
   for (const cells of findObjects(world)) {
     if (cells.length > largest) {
-      unknown.push(cells);
+      others.push(cells);
       continue;
     }
     const { origin, shape } = describe(cells);
@@ -80,15 +95,22 @@ export function takeCensus(world) {
       const inPlace = (piece) => pieces.get(origin + piece.shift)?.shape === piece.shape;
       const known = KNOWN.get(shape)?.find(({ rest }) => rest.length > 0 === inPieces && rest.every(inPlace));
       if (!known) continue;
-      const others = known.rest.map(({ shift }) => origin + shift);
-      objects.get(known.pattern).push([...cells, ...others.flatMap((at) => pieces.get(at).cells)]);
-      for (const at of [origin, ...others]) pieces.delete(at);
+      const rest = known.rest.map(({ shift }) => origin + shift);
+      objects.get(known.pattern).push([...cells, ...rest.flatMap((at) => pieces.get(at).cells)]);
+      for (const at of [origin, ...rest]) pieces.delete(at);
     }
   };
   // Patterns in several pieces come first, so that a piece is never counted on its own.
   identify(true);
   identify(false);
-  for (const { cells } of pieces.values()) unknown.push(cells);
+  for (const { cells } of pieces.values()) others.push(cells);
+
+  const unknown = [];
+  for (const cells of others) {
+    const separated = separate(cells);
+    if (!separated) unknown.push(cells);
+    else for (const piece of separated) objects.get(piece.pattern).push(piece.cells);
+  }
 
   // Starting from the library order keeps ties from swapping places between generations.
   const found = [...objects]
