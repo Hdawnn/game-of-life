@@ -1,16 +1,28 @@
-# Endless Life
+<p align="center">
+  <img src="docs/title.svg" alt="Game of Life">
+</p>
 
-[![CI](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml/badge.svg)](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml)
+<p align="center">
+  Three rules, an endless board, and a radar that spots everything that emerges.
+</p>
 
-[Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) on an endless board, with a radar that locates everything that lives on it.
+<p align="center">
+  <a href="https://hdawnn.github.io/game-of-life/"><img src="docs/play.svg" alt="Play"></a>
+</p>
 
-[![Play](docs/play.svg)](https://hdawnn.github.io/game-of-life/)
-
-Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone. There is nothing to install.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#try-this">Try this</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#how-it-works">Rules</a> ·
+  <a href="#development">Code</a>
+</p>
 
 [![White cells on a black board: a Gosper glider gun fires a glider every 30 generations](docs/gun.gif)](https://hdawnn.github.io/game-of-life/)
 
-The Game of Life is a small universe made of a grid and three rules. Draw a few cells, press play and watch: some patterns freeze, some blink, some travel forever, and some build others. More than fifty years after its invention, people are still discovering new ones.
+[Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) is a small universe made of a grid and three rules. Draw a few cells, press play and watch: some patterns freeze, some blink, some travel forever, and some build others. More than fifty years after its invention, people are still discovering new ones.
+
+Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-life/)**, on a computer or a phone. There is nothing to install.
 
 ## Features
 
@@ -142,6 +154,8 @@ npm run dev
 Then open the address shown in the terminal. The game itself is static: GitHub Pages serves the `main` branch as it is, and any other web server would do.
 
 ## Development
+
+[![CI](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml/badge.svg)](https://github.com/Hdawnn/game-of-life/actions/workflows/ci.yml)
 
 | Command          | Purpose                                                        |
 | ---------------- | -------------------------------------------------------------- |
