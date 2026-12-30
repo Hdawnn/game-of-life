@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findObjects, takeCensus } from '../src/census.js';
-import { coords, key } from '../src/life.js';
+import { coords, key, translate } from '../src/life.js';
 import { PATTERNS } from '../src/patterns.js';
-import { move, pattern, run, worldOf } from './helpers.js';
+import { pattern, run, worldOf } from './helpers.js';
 
 const summary = (world) => {
   const { found, unknown } = takeCensus(world);
@@ -34,8 +34,8 @@ test('objects are counted, most common first', () => {
   const block = pattern('Block').cells;
   const world = new Set([
     ...pattern('Glider').cells,
-    ...move(block, 20, 0),
-    ...move(block, 40, 0),
+    ...translate(block, 20, 0),
+    ...translate(block, 40, 0),
     ...worldOf([60, 0]),
   ]);
   assert.deepEqual(summary(world), {

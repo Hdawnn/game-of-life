@@ -2,6 +2,7 @@ import { coords } from './life.js';
 import { TRAIL_LENGTH } from './simulation.js';
 
 const TRAIL_OPACITY = 0.28;
+const PREVIEW_OPACITY = 0.55;
 const MIN_ZOOM_FOR_GRID = 8;
 const MIN_ZOOM_FOR_GAPS = 5;
 
@@ -15,7 +16,8 @@ export class Renderer {
     this.#context = canvas.getContext('2d');
   }
 
-  render({ world, trail }, viewport) {
+  /** `preview` holds cells that are not in the world yet, drawn as translucent. */
+  render({ world, trail }, viewport, preview = []) {
     const canvas = this.#canvas;
     const context = this.#context;
     const scale = window.devicePixelRatio || 1;
@@ -54,5 +56,8 @@ export class Renderer {
     }
     context.globalAlpha = 1;
     for (const cell of world) drawCell(cell);
+    context.globalAlpha = PREVIEW_OPACITY;
+    for (const cell of preview) drawCell(cell);
+    context.globalAlpha = 1;
   }
 }
