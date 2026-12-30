@@ -139,7 +139,7 @@ The logic is kept apart from the browser, which makes it easy to test:
 | [`coordinates.js`](src/coordinates.js) | The coordinates shown to the player                   |
 | [`tools.js`](src/tools.js)             | Draws cells and places patterns                       |
 | [`line.js`](src/line.js)               | Joins the points of a fast stroke                     |
-| [`renderer.js`](src/renderer.js)       | Draws the board on a canvas                           |
+| [`renderer.js`](src/renderer.js)       | Draws the cells, the grid and the coordinates         |
 | [`gestures.js`](src/gestures.js)       | Turns pointer and wheel events into gestures          |
 | [`player.js`](src/player.js)           | Runs the simulation at the chosen speed               |
 | [`views.js`](src/views.js)             | Builds the gallery, the census and the radar          |

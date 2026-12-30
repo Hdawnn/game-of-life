@@ -98,9 +98,31 @@ svg {
   stroke: none;
 }
 
-/* Board */
+/* Board: the cells, then the grid that separates them, then the frame around what the radar found */
+
+main {
+  position: relative;
+  overflow: hidden;
+}
+
+#cells {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  image-rendering: pixelated;
+}
+
+#mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--mark);
+  pointer-events: none;
+}
 
 #board {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
