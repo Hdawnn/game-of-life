@@ -61,38 +61,39 @@ for (const pattern of PATTERNS) {
   }
 }
 
-/** Counts the known patterns in a world, most common first, and the objects left unidentified. */
+/** Lists the objects in a world: the known ones by pattern, most common first, then the others. */
 export function takeCensus(world) {
-  const counts = new Map();
-  const shapes = new Map();
-  let unknown = 0;
+  const objects = new Map(PATTERNS.map((pattern) => [pattern, []]));
+  const pieces = new Map();
+  const unknown = [];
   for (const cells of findObjects(world)) {
     if (cells.length > largest) {
-      unknown++;
+      unknown.push(cells);
       continue;
     }
     const { origin, shape } = describe(cells);
-    shapes.set(origin, shape);
+    pieces.set(origin, { shape, cells });
   }
 
   const identify = (inPieces) => {
-    for (const [origin, shape] of shapes) {
-      const inPlace = (piece) => shapes.get(origin + piece.shift) === piece.shape;
+    for (const [origin, { shape, cells }] of pieces) {
+      const inPlace = (piece) => pieces.get(origin + piece.shift)?.shape === piece.shape;
       const known = KNOWN.get(shape)?.find(({ rest }) => rest.length > 0 === inPieces && rest.every(inPlace));
       if (!known) continue;
-      for (const { shift } of known.rest) shapes.delete(origin + shift);
-      shapes.delete(origin);
-      counts.set(known.pattern, (counts.get(known.pattern) ?? 0) + 1);
+      const others = known.rest.map(({ shift }) => origin + shift);
+      objects.get(known.pattern).push([...cells, ...others.flatMap((at) => pieces.get(at).cells)]);
+      for (const at of [origin, ...others]) pieces.delete(at);
     }
   };
   // Patterns in several pieces come first, so that a piece is never counted on its own.
   identify(true);
   identify(false);
-  unknown += shapes.size;
+  for (const { cells } of pieces.values()) unknown.push(cells);
 
   // Starting from the library order keeps ties from swapping places between generations.
-  const found = PATTERNS.filter((pattern) => counts.has(pattern))
-    .map((pattern) => ({ pattern, count: counts.get(pattern) }))
-    .sort((a, b) => b.count - a.count);
+  const found = [...objects]
+    .filter(([, list]) => list.length)
+    .map(([pattern, list]) => ({ pattern, objects: list }))
+    .sort((a, b) => b.objects.length - a.objects.length);
   return { found, unknown };
 }

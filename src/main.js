@@ -1,9 +1,9 @@
-import { takeCensus } from './census.js';
 import { cellCoordinates, formatCoordinate } from './coordinates.js';
 import { listenToGestures } from './gestures.js';
 import { boundsOf, randomWorld } from './life.js';
 import { PATTERNS } from './patterns.js';
 import { Player } from './player.js';
+import { Radar } from './radar.js';
 import { Renderer } from './renderer.js';
 import { Simulation } from './simulation.js';
 import { Pencil, Stamp } from './tools.js';
@@ -22,6 +22,7 @@ const viewport = new Viewport();
 const renderer = new Renderer(board);
 const player = new Player(tick, $('speed').valueAsNumber);
 const pencil = new Pencil(simulation, viewport);
+const radar = new Radar();
 let stamp = null; // the pattern being placed, if any
 let pointer = null; // where the mouse or finger is on the board, if it is there
 
@@ -49,14 +50,21 @@ function showPosition() {
 }
 
 const requestRender = coalesce(() => {
-  renderer.render(simulation, viewport, stamp?.preview);
+  if (radar.target && radar.isFast) radar.scan(simulation.world);
+  const marks = radar.places.map(({ bounds }) => bounds);
+  renderer.render(simulation, viewport, { preview: stamp?.preview, marks });
   $('generation').textContent = simulation.generation.toLocaleString('en');
   $('population').textContent = simulation.world.size.toLocaleString('en');
   $('undo').disabled = !simulation.canUndo;
   showPosition();
 }, requestAnimationFrame);
 
-const showCensus = () => renderCensus($('census-list'), takeCensus(simulation.world));
+function showCensus() {
+  radar.scan(simulation.world);
+  renderCensus($('census-list'), radar, { onLocate: locate, onGoTo: goTo });
+  if (radar.target) requestRender();
+}
+
 const requestCensus = coalesce(showCensus, (run) => setTimeout(run, CENSUS_INTERVAL));
 
 function refresh() {
@@ -176,12 +184,32 @@ renderGallery($('gallery-list'), (pattern) => {
   if (withKeyboard) $('place').focus();
 });
 
+// Census
+
 // The mouse opens the census by passing over it. A click, a tap or a key keeps it open.
 let censusIsPinned = false;
 
 function openCensus(open) {
   if (open) showCensus();
+  else locate(null);
   $('census').open = open;
+}
+
+/** Shows where the objects of a kind are, in the list and on the board; `null` lists every kind. */
+function locate(name) {
+  if (name) censusIsPinned = true;
+  radar.target = name;
+  $('census-list').scrollTop = 0;
+  showCensus();
+  requestRender();
+}
+
+/** Moves the view to an object, between the census and the controls. */
+function goTo(bounds) {
+  const { bottom } = $('census').getBoundingClientRect();
+  const { top } = document.querySelector('.dock').getBoundingClientRect();
+  viewport.goTo(bounds, bottom, top);
+  refresh();
 }
 
 $('census').addEventListener('pointerenter', (event) => {
