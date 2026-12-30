@@ -51,6 +51,7 @@ test('guns fire a glider, 5 cells, every period', () => {
 test('methuselahs end as documented', () => {
   assert.equal(run(pattern('R-pentomino').cells, 1103).size, 116);
   assert.equal(run(pattern('Acorn').cells, 5206).size, 633);
+  assert.equal(run(pattern('Thunderbird').cells, 243).size, 46);
   assert.notEqual(run(pattern('Diehard').cells, 129).size, 0);
   assert.equal(run(pattern('Diehard').cells, 130).size, 0);
 });

@@ -44,7 +44,7 @@ function orientations(cells) {
   return [...turned, ...turned.map(mirror)];
 }
 
-/** Every phase and orientation, by the shape of its largest piece. */
+/** Every phase and orientation, by the shape of its largest piece. Several can share that shape. */
 const KNOWN = new Map();
 let largest = 0;
 for (const pattern of PATTERNS) {
@@ -54,7 +54,7 @@ for (const pattern of PATTERNS) {
       const pieces = findObjects(cells).map(describe);
       const [main, ...others] = pieces.sort((a, b) => b.size - a.size);
       const rest = others.map(({ origin, shape }) => ({ shift: origin - main.origin, shape }));
-      KNOWN.set(main.shape, { pattern, rest });
+      KNOWN.set(main.shape, [...(KNOWN.get(main.shape) ?? []), { pattern, rest }]);
       largest = Math.max(largest, main.size);
     }
     phase = step(phase);
@@ -77,9 +77,9 @@ export function takeCensus(world) {
 
   const identify = (inPieces) => {
     for (const [origin, shape] of shapes) {
-      const known = KNOWN.get(shape);
-      if (!known || known.rest.length > 0 !== inPieces) continue;
-      if (!known.rest.every((piece) => shapes.get(origin + piece.shift) === piece.shape)) continue;
+      const inPlace = (piece) => shapes.get(origin + piece.shift) === piece.shape;
+      const known = KNOWN.get(shape)?.find(({ rest }) => rest.length > 0 === inPieces && rest.every(inPlace));
+      if (!known) continue;
       for (const { shift } of known.rest) shapes.delete(origin + shift);
       shapes.delete(origin);
       counts.set(known.pattern, (counts.get(known.pattern) ?? 0) + 1);
