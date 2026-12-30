@@ -10,8 +10,11 @@ import { Pencil, Stamp } from './tools.js';
 import { Viewport } from './viewport.js';
 import { renderCensus, renderGallery, renderRadar } from './views.js';
 
-/** Largest side of a random world, in cells, so that it still runs at full speed. */
-const MAX_RANDOM_SIZE = 200;
+/** Longest side of a random world, in cells: more than the screen shows, but still fluid. */
+const RANDOM_SIZE = 400;
+
+/** Most cells on each side of the screen when a random world appears, so that they are easy to see. */
+const RANDOM_VIEW_SIZE = 200;
 
 /** Time between two updates of the census or of the radar, in milliseconds. */
 const CENSUS_INTERVAL = 250;
@@ -182,8 +185,8 @@ const actions = {
     refresh();
   },
   random() {
-    viewport.moveCloser(MAX_RANDOM_SIZE);
-    load(randomWorld(viewport.visibleArea()));
+    viewport.moveCloser(RANDOM_VIEW_SIZE);
+    load(randomWorld(viewport.surroundings(RANDOM_SIZE)));
   },
   clear: () => load(new Set()),
   move: () => setMoveMode(!isMoveMode()),

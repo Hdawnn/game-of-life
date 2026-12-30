@@ -26,7 +26,7 @@ Play it at **[hdawnn.github.io/game-of-life](https://hdawnn.github.io/game-of-li
 
 ## Features
 
-- **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge.
+- **Endless board.** 66 million cells across: at full speed, a glider needs more than three weeks to go from the centre to the edge. Zoom out to see tens of thousands of cells at once.
 - **Coordinates.** They read like a graph: x to the right, y upwards, (0, 0) where the axes cross.
 - **Census.** Point at the counter at the top to see which objects have emerged, live. Click it to keep the list open.
 - **Radar.** The exact position of every object on the board, the records, and a way to go there in one click.

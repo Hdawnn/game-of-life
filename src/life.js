@@ -6,7 +6,7 @@
  * keeps every cell an exact integer.
  */
 
-const SPAN = 2 ** 26;
+export const SPAN = 2 ** 26;
 const HALF = SPAN / 2;
 
 export const key = (x, y) => (x + HALF) * SPAN + (y + HALF);
@@ -15,48 +15,64 @@ export function coords(cell) {
   return [column - HALF, cell - column * SPAN - HALF];
 }
 
-/** Differences between a cell and every other cell at most `radius` away, diagonals included. */
-export function offsets(radius) {
-  const result = [];
-  for (let dx = -radius; dx <= radius; dx++) {
-    for (let dy = -radius; dy <= radius; dy++) if (dx || dy) result.push(dx * SPAN + dy);
-  }
-  return result;
+/**
+ * Sorts cells by column, from left to right, and from top to bottom in each. `Infinity` comes last,
+ * so that going through them stops by itself.
+ */
+export function sortCells(world) {
+  const cells = new Float64Array(world.size + 1);
+  let size = 0;
+  for (const cell of world) cells[size++] = cell;
+  cells[size] = Infinity;
+  return cells.sort();
 }
 
 /**
  * Returns the next generation; the given world is left untouched.
  *
- * Once sorted, cells are in columns, from left to right, and from top to bottom in each. Three
- * cursors go through them together, one column apart, so the neighbours of a cell are always at hand.
+ * Three cursors go down three neighbouring columns together, so that each cell is only read three
+ * times.
  */
 export function step(world) {
-  const cells = new Float64Array(world.size + 1);
-  let size = 0;
-  for (const cell of world) cells[size++] = cell;
-  cells[size] = Infinity; // stops the cursors
-  cells.sort();
-
+  const cells = sortCells(world);
   const next = new Set();
-  let [left, middle, right] = [0, 0, 0];
-  for (let cell = -Infinity; ; cell++) {
-    while (cells[left] < cell - SPAN - 1) left++;
-    while (cells[middle] < cell - 1) middle++;
-    while (cells[right] < cell + SPAN - 1) right++;
-    // Straight to the next place that has a neighbour.
-    cell = Math.max(cell, Math.min(cells[left] + SPAN, cells[middle], cells[right] - SPAN) - 1);
-    if (cell === Infinity) return next;
-
-    let count = 0; // in a square of 3 by 3, the cell itself included
-    let alive = false;
-    for (let i = left; cells[i] <= cell - SPAN + 1; i++) count++;
-    for (let i = middle; cells[i] <= cell + 1; i++) {
-      count++;
-      if (cells[i] === cell) alive = true;
+  let left = 0;
+  let middle = 0;
+  let right = 0;
+  let cell = 0; // whose fate is being decided
+  let isAlive = false;
+  let isAliveBelow = false;
+  // Live cells among the three of the row above it, of its own row, and of the row below.
+  let above = 0;
+  let level = 0;
+  let below = 0;
+  for (;;) {
+    if (!level && !below) {
+      // Straight to the next place that has a neighbour.
+      cell = Math.min(cells[left] + SPAN, cells[middle], cells[right] - SPAN) - 2;
+      if (cell === Infinity) return next;
     }
-    for (let i = right; cells[i] <= cell + SPAN + 1; i++) count++;
-    // Birth with 3 neighbours, survival with 2 or 3.
-    if (count === 3 || (count === 4 && alive)) next.add(cell);
+    cell++;
+    above = level;
+    level = below;
+    below = 0;
+    isAlive = isAliveBelow;
+    isAliveBelow = cells[middle] === cell + 1;
+    if (isAliveBelow) {
+      middle++;
+      below++;
+    }
+    if (cells[left] === cell + 1 - SPAN) {
+      left++;
+      below++;
+    }
+    if (cells[right] === cell + 1 + SPAN) {
+      right++;
+      below++;
+    }
+    // Birth with 3 neighbours, survival with 2 or 3: the cell itself is counted too.
+    const count = above + level + below;
+    if (count === 3 || (count === 4 && isAlive)) next.add(cell);
   }
 }
 

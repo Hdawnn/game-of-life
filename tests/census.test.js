@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findObjects, takeCensus } from '../src/census.js';
-import { coords, key, translate } from '../src/life.js';
+import { coords, key, randomWorld, translate } from '../src/life.js';
 import { PATTERNS } from '../src/patterns.js';
 import { parseRle } from '../src/rle.js';
 import { pattern, run, worldOf } from './helpers.js';
@@ -66,6 +66,27 @@ test('the pieces of a pattern are only counted together', () => {
   const [first, second, third] = findObjects(copperhead).sort((a, b) => b.length - a.length);
   assert.deepEqual(summary(new Set([...first, ...second])), { found: [], unknown: 2 });
   assert.deepEqual(summary(new Set([...first, ...third])), { found: [['Block', 1]], unknown: 1 });
+});
+
+test('objects are never within reach of each other, and hold together', () => {
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const world = randomWorld({ left: -40, top: -40, width: 80, height: 80 }, 0.08, random);
+  const objects = findObjects(world).map((cells) => cells.map(coords));
+  const reaches = ([ax, ay], [bx, by]) => Math.max(Math.abs(ax - bx), Math.abs(ay - by)) <= 2;
+  assert.equal(objects.flat().length, world.size);
+  for (const object of objects) {
+    const others = objects.filter((other) => other !== object).flat();
+    assert.ok(!object.some((cell) => others.some((other) => reaches(cell, other))));
+    const joined = [object[0]];
+    for (const cell of joined) {
+      joined.push(...object.filter((other) => !joined.includes(other) && reaches(cell, other)));
+    }
+    assert.equal(joined.length, object.length);
+  }
 });
 
 test('neighbours that leave each other alone are counted separately', () => {
